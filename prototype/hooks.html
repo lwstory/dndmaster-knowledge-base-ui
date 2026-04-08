@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DndMaster — Hooks &amp; Plot Arcs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: { colors: {
+      parchment: '#f5e6c8',
+      gold: { 50: '#fff9e6', 100: '#fff0b3', 200: '#ffe680', 300: '#ffd94d', 400: '#ffcc1a', 500: '#e6b800', 600: '#b38f00', 700: '#806600', 800: '#4d3d00', 900: '#1a1400' },
+      ember: { 400: '#f97316', 500: '#ea580c', 600: '#c2410c' },
+      dragon: { 800: '#1a1020', 850: '#150d1a', 900: '#0f0a14', 950: '#0a0710' },
+    }, fontFamily: { display: ['Cinzel', 'serif'], body: ['Inter', 'sans-serif'] } } }
+  }
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #e6b800;
+    --gold-light: #ffcc1a;
+    --gold-dim: #806600;
+    --gold-mid: #b38f00;
+    --sidebar-w: 260px;
+    --header-h: 60px;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #0f0a14;
+    color: #e5e5e5;
+    min-width: 1200px;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes subtlePulse {
+    0%, 100% { opacity: .85; }
+    50%      { opacity: 1; }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 6px rgba(230,184,0,.3); }
+    50%      { box-shadow: 0 0 16px rgba(230,184,0,.6); }
+  }
+
+  .fade-in    { animation: fadeIn .6s ease both; }
+  .fade-in-up { animation: fadeInUp .5s ease both; }
+  .delay-1    { animation-delay: .1s; }
+  .delay-2    { animation-delay: .2s; }
+  .delay-3    { animation-delay: .3s; }
+  .delay-4    { animation-delay: .4s; }
+  .delay-5    { animation-delay: .5s; }
+
+  /* Header */
+  header {
+    height: var(--header-h);
+    background: linear-gradient(90deg, #0a0710, #0f0a14 40%, #150d1a);
+    border-bottom: 1px solid var(--gold-dim);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    position: relative;
+    z-index: 100;
+  }
+  .brand {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), #b38f00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: #6b7280;
+    margin-left: 4px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .header-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--gold-dim);
+    margin: 0 20px;
+  }
+  .campaign-name {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    color: #9ca3af;
+    letter-spacing: .5px;
+  }
+  .campaign-name span { color: var(--gold); }
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .notif-badge {
+    position: relative;
+    font-size: 18px;
+    cursor: pointer;
+    color: #9ca3af;
+    transition: color .2s;
+  }
+  .notif-badge:hover { color: var(--gold-light); }
+  .notif-badge .dot {
+    position: absolute;
+    top: -2px; right: -4px;
+    width: 8px; height: 8px;
+    background: #d44;
+    border-radius: 50%;
+    animation: subtlePulse 2s infinite;
+  }
+
+  /* Layout */
+  .app-body {
+    display: flex;
+    height: calc(100vh - var(--header-h));
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: linear-gradient(180deg, #0a0710, #0f0a14);
+    border-right: 1px solid rgba(230,184,0,.15);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    padding: 16px 18px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-mid);
+    font-weight: 600;
+  }
+  .domain-list { list-style: none; padding: 0 8px; }
+  .domain-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #9ca3af;
+    transition: all .2s;
+    margin-bottom: 2px;
+  }
+  .domain-item:hover { background: rgba(230,184,0,.08); color: #e5e5e5; }
+  .domain-item.active {
+    background: linear-gradient(90deg, rgba(230,184,0,.15), rgba(230,184,0,.05));
+    color: var(--gold-light);
+    border-left: 3px solid var(--gold);
+  }
+  .domain-item.locked { opacity: .35; cursor: not-allowed; }
+  .domain-icon { font-size: 15px; width: 22px; text-align: center; }
+  .domain-label { font-weight: 500; }
+
+  /* Main content area */
+  .main-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px;
+    display: flex;
+    gap: 24px;
+  }
+  .hooks-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .detail-col {
+    width: 360px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Section heading */
+  .section-heading {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-mid);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(230,184,0,.15);
+  }
+
+  /* Stat cards */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .stat-card {
+    background: linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    border: 1px solid rgba(230,184,0,.12);
+    border-radius: 10px;
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color .2s, transform .15s;
+  }
+  .stat-card:hover { transform: translateY(-1px); border-color: rgba(230,184,0,.25); }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .stat-card.accent-red::before { background: linear-gradient(90deg, #dc2626, transparent); }
+  .stat-card.accent-gray::before { background: linear-gradient(90deg, #4b5563, transparent); }
+  .stat-card.accent-green::before { background: linear-gradient(90deg, #16a34a, transparent); }
+  .stat-card.accent-gold::before { background: linear-gradient(90deg, var(--gold), transparent); }
+  .stat-number { font-family: 'Cinzel', serif; font-size: 28px; font-weight: 700; line-height: 1; }
+  .stat-number.red  { color: #f87171; }
+  .stat-number.gray { color: #9ca3af; }
+  .stat-number.green{ color: #4ade80; }
+  .stat-number.gold { color: var(--gold); }
+  .stat-label { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  /* Hook cards */
+  .hook-card {
+    background: linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    border: 1px solid rgba(230,184,0,.12);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color .2s, box-shadow .2s;
+    position: relative;
+  }
+  .hook-card:hover { border-color: rgba(230,184,0,.22); }
+  .hook-card.selected { border-color: rgba(230,184,0,.4); box-shadow: 0 0 0 1px rgba(230,184,0,.15), 0 4px 24px rgba(0,0,0,.5); }
+  .hook-card .left-border {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    width: 3px;
+  }
+  .hook-card.status-active .left-border { background: #dc2626; }
+  .hook-card.status-dormant .left-border { background: #4b5563; }
+  .hook-card.status-resolved .left-border { background: #16a34a; }
+  .hook-card.status-resolved { opacity: .75; }
+
+  .hook-header {
+    padding: 14px 16px 14px 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    user-select: none;
+  }
+  .hook-header:hover .hook-title { color: var(--gold-light); }
+  .hook-expand-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: #6b7280;
+    transition: transform .25s, color .2s;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hook-card.open .hook-expand-icon { transform: rotate(90deg); color: var(--gold-mid); }
+  .hook-meta { flex: 1; min-width: 0; }
+  .hook-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .hook-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #e5e5e5;
+    transition: color .2s;
+  }
+  .hook-type-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+  .badge-overarch { background: rgba(249,115,22,.15); color: #f97316; border: 1px solid rgba(249,115,22,.3); }
+  .badge-subarch  { background: rgba(139,92,246,.15); color: #a78bfa; border: 1px solid rgba(139,92,246,.3); }
+  .hook-info-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .hook-info-item { display: flex; align-items: center; gap: 4px; }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-active  { background: #ef4444; animation: subtlePulse 2s infinite; }
+  .dot-dormant { background: #4b5563; }
+  .dot-resolved{ background: #22c55e; }
+
+  .urgency-chip {
+    font-size: 10px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .urgency-high   { background: rgba(220,38,38,.15); color: #f87171; border: 1px solid rgba(220,38,38,.3); }
+  .urgency-medium { background: rgba(234,179,8,.15); color: #fbbf24; border: 1px solid rgba(234,179,8,.3); }
+  .urgency-low    { background: rgba(34,197,94,.15); color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
+
+  /* Hook body (expanded) */
+  .hook-body {
+    display: none;
+    padding: 0 20px 18px 36px;
+    border-top: 1px solid rgba(230,184,0,.08);
+  }
+  .hook-card.open .hook-body { display: block; animation: fadeInUp .3s ease both; }
+
+  .hook-summary {
+    font-size: 13px;
+    color: #9ca3af;
+    line-height: 1.65;
+    margin: 14px 0 16px;
+  }
+
+  /* Sub-hooks */
+  .sub-hooks-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gold-mid);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .sub-hook-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .sub-hook-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    padding: 7px 10px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(230,184,0,.08);
+    border-radius: 6px;
+    color: #9ca3af;
+  }
+  .sub-hook-item .tree-glyph { color: #4b5563; flex-shrink: 0; font-family: monospace; font-size: 11px; }
+  .sub-hook-name { color: #c9b8d8; font-weight: 500; }
+  .sub-hook-since { color: #6b7280; }
+  .sub-hook-conn { color: #9ca3af; }
+
+  /* Entity tags */
+  .entity-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .entity-tag {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: rgba(230,184,0,.08);
+    border: 1px solid rgba(230,184,0,.18);
+    color: var(--gold);
+    cursor: pointer;
+    transition: background .2s, box-shadow .2s, transform .15s;
+  }
+  .entity-tag:hover {
+    background: rgba(230,184,0,.18);
+    box-shadow: 0 0 8px rgba(230,184,0,.25);
+    transform: translateY(-1px);
+  }
+
+  .evidence-note {
+    font-size: 11px;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Detail panel (right col) */
+  .detail-card {
+    background: linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    border: 1px solid rgba(230,184,0,.12);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .detail-card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    color: var(--gold-light);
+    margin-bottom: 6px;
+  }
+  .detail-card-subtitle {
+    font-size: 11px;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .detail-narrative {
+    font-size: 13px;
+    color: #9ca3af;
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+
+  /* Timeline */
+  .timeline { display: flex; gap: 0; margin-bottom: 20px; position: relative; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    top: 12px; left: 0; right: 0;
+    height: 1px;
+    background: rgba(230,184,0,.2);
+  }
+  .timeline-event {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    cursor: default;
+  }
+  .timeline-node {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: rgba(26,16,32,1);
+    border: 2px solid var(--gold-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    color: var(--gold-mid);
+    font-weight: 700;
+    transition: border-color .2s, box-shadow .2s;
+    z-index: 1;
+  }
+  .timeline-event:hover .timeline-node {
+    border-color: var(--gold);
+    box-shadow: 0 0 8px rgba(230,184,0,.4);
+  }
+  .timeline-label {
+    font-size: 10px;
+    color: #6b7280;
+    text-align: center;
+    line-height: 1.3;
+    max-width: 60px;
+    transition: color .2s;
+  }
+  .timeline-event:hover .timeline-label { color: #9ca3af; }
+  .timeline-tooltip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a1020;
+    border: 1px solid rgba(230,184,0,.25);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: #e5e5e5;
+    white-space: nowrap;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .timeline-event:hover .timeline-tooltip { display: block; }
+
+  /* Relationship tree */
+  .rel-tree {
+    font-family: monospace;
+    font-size: 12px;
+    line-height: 1.9;
+    color: #9ca3af;
+  }
+  .rel-root { color: var(--gold); font-weight: 600; }
+  .rel-branch { color: #4b5563; }
+  .rel-child { color: #c9b8d8; }
+  .rel-via { color: #6b7280; font-size: 11px; }
+
+  /* DM note */
+  .dm-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: rgba(249,115,22,.08);
+    border: 1px solid rgba(249,115,22,.2);
+    border-radius: 6px;
+    font-size: 12px;
+    color: #f97316;
+    margin-bottom: 14px;
+  }
+
+  /* Inquiry box */
+  .inquiry-box {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(230,184,0,.1);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .inquiry-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--gold-mid);
+    margin-bottom: 8px;
+  }
+  .inquiry-input {
+    width: 100%;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(230,184,0,.15);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #e5e5e5;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+    transition: border-color .2s;
+  }
+  .inquiry-input:focus { border-color: var(--gold-mid); }
+  .inquiry-input::placeholder { color: #4b5563; }
+  .qa-item { margin-top: 10px; }
+  .qa-q { font-size: 12px; color: var(--gold-mid); margin-bottom: 3px; }
+  .qa-a { font-size: 12px; color: #9ca3af; line-height: 1.55; }
+
+  /* Section group heading */
+  .group-heading {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #4b5563;
+    font-weight: 600;
+    padding: 4px 0 8px;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+    margin-bottom: 10px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(230,184,0,.2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(230,184,0,.35); }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <span class="brand">DndMaster</span>
+  <span class="brand-sub">/ v2</span>
+  <div class="header-divider"></div>
+  <span class="campaign-name">Legends of <span>Faltrad</span></span>
+
+  <!-- Domain nav -->
+  <nav style="margin-left:32px; display:flex; gap:4px;">
+    <a href="index.html" style="padding:6px 14px; border-radius:6px; font-size:13px; color:#9ca3af; text-decoration:none; transition:all .2s;" onmouseover="this.style.background='rgba(230,184,0,.08)'; this.style.color='#e5e5e5'" onmouseout="this.style.background=''; this.style.color='#9ca3af'">
+      <i class="fa-solid fa-compass" style="margin-right:5px;"></i>Overview
+    </a>
+    <a href="locations.html" style="padding:6px 14px; border-radius:6px; font-size:13px; color:#9ca3af; text-decoration:none; transition:all .2s;" onmouseover="this.style.background='rgba(230,184,0,.08)'; this.style.color='#e5e5e5'" onmouseout="this.style.background=''; this.style.color='#9ca3af'">
+      <i class="fa-solid fa-map-location-dot" style="margin-right:5px;"></i>Locations
+    </a>
+    <span style="padding:6px 14px; border-radius:6px; font-size:13px; color:var(--gold-light); background:rgba(230,184,0,.12); border:1px solid rgba(230,184,0,.2); cursor:default;">
+      <i class="fa-solid fa-link-slash" style="margin-right:5px;"></i>Hooks
+    </span>
+    <a href="dm-prep.html" style="padding:6px 14px; border-radius:6px; font-size:13px; color:#9ca3af; text-decoration:none; transition:all .2s;" onmouseover="this.style.background='rgba(230,184,0,.08)'; this.style.color='#e5e5e5'" onmouseout="this.style.background=''; this.style.color='#9ca3af'">
+      <i class="fa-solid fa-scroll" style="margin-right:5px;"></i>DM Prep
+    </a>
+  </nav>
+
+  <div class="header-right">
+    <div class="notif-badge"><i class="fa-solid fa-bell"></i><span class="dot"></span></div>
+    <div style="width:36px; height:36px; border-radius:50%; border:2px solid var(--gold-dim); background:linear-gradient(135deg,#1a1020,#2a1040); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px; color:var(--gold-mid);">
+      <i class="fa-solid fa-user-shield"></i>
+    </div>
+  </div>
+</header>
+
+<!-- ── App Body ── -->
+<div class="app-body">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Domains</div>
+    <ul class="domain-list">
+      <li class="domain-item"><span class="domain-icon"><i class="fa-solid fa-users"></i></span><span class="domain-label">Party</span></li>
+      <li class="domain-item"><span class="domain-icon"><i class="fa-solid fa-map"></i></span><span class="domain-label">World</span></li>
+      <li class="domain-item"><span class="domain-icon"><i class="fa-solid fa-scroll"></i></span><span class="domain-label">Sessions</span></li>
+      <li class="domain-item active"><span class="domain-icon"><i class="fa-solid fa-link-slash"></i></span><span class="domain-label">Hooks</span></li>
+      <li class="domain-item"><span class="domain-icon"><i class="fa-solid fa-person-walking-dashed-line-arrow-right"></i></span><span class="domain-label">NPCs</span></li>
+      <li class="domain-item"><span class="domain-icon"><i class="fa-solid fa-building-columns"></i></span><span class="domain-label">Lore</span></li>
+      <li class="domain-item"><span class="domain-icon"><i class="fa-solid fa-chess-rook"></i></span><span class="domain-label">Locations</span></li>
+      <li class="domain-item locked"><span class="domain-icon"><i class="fa-solid fa-dragon"></i></span><span class="domain-label">Bestiary</span></li>
+    </ul>
+
+    <div style="margin-top:24px; padding:0 8px;">
+      <div class="sidebar-title" style="padding-left:10px;">Filter Hooks</div>
+      <div style="display:flex; flex-direction:column; gap:6px; padding:0 4px;">
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#9ca3af; cursor:pointer; padding:6px 8px; border-radius:6px; transition:background .2s;" onmouseover="this.style.background='rgba(230,184,0,.06)'" onmouseout="this.style.background=''">
+          <input type="checkbox" checked style="accent-color:var(--gold)"> Active
+          <span style="margin-left:auto; font-size:11px; color:#ef4444;">4</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#9ca3af; cursor:pointer; padding:6px 8px; border-radius:6px; transition:background .2s;" onmouseover="this.style.background='rgba(230,184,0,.06)'" onmouseout="this.style.background=''">
+          <input type="checkbox" checked style="accent-color:var(--gold)"> Dormant
+          <span style="margin-left:auto; font-size:11px; color:#6b7280;">2</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#9ca3af; cursor:pointer; padding:6px 8px; border-radius:6px; transition:background .2s;" onmouseover="this.style.background='rgba(230,184,0,.06)'" onmouseout="this.style.background=''">
+          <input type="checkbox" checked style="accent-color:var(--gold)"> Resolved
+          <span style="margin-left:auto; font-size:11px; color:#22c55e;">3</span>
+        </label>
+        <div style="height:1px; background:rgba(230,184,0,.08); margin:4px 0;"></div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#9ca3af; cursor:pointer; padding:6px 8px; border-radius:6px;">
+          <input type="checkbox" checked style="accent-color:var(--gold)"> Overarch
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; color:#9ca3af; cursor:pointer; padding:6px 8px; border-radius:6px;">
+          <input type="checkbox" checked style="accent-color:var(--gold)"> Subarch
+        </label>
+      </div>
+    </div>
+
+    <div style="margin-top:auto; border-top:1px solid rgba(230,184,0,.12); padding:14px;">
+      <div style="font-size:10px; text-transform:uppercase; letter-spacing:2px; color:var(--gold-mid); margin-bottom:8px; font-weight:600;">Session</div>
+      <div style="font-size:22px; font-family:'Cinzel',serif; color:var(--gold); line-height:1;">33</div>
+      <div style="font-size:11px; color:#6b7280; margin-top:2px;">Current Session</div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <div class="main-content fade-in">
+
+    <!-- Left column: stats + hook list -->
+    <div class="hooks-col">
+
+      <!-- Stat overview -->
+      <div class="fade-in-up">
+        <div class="section-heading"><i class="fa-solid fa-chart-simple" style="color:var(--gold-mid);"></i> Hook Overview</div>
+        <div class="stat-grid">
+          <div class="stat-card accent-red">
+            <div class="stat-number red">4</div>
+            <div class="stat-label">Active Hooks</div>
+          </div>
+          <div class="stat-card accent-gray">
+            <div class="stat-number gray">2</div>
+            <div class="stat-label">Dormant Hooks</div>
+          </div>
+          <div class="stat-card accent-green">
+            <div class="stat-number green">3</div>
+            <div class="stat-label">Resolved Hooks</div>
+          </div>
+          <div class="stat-card accent-gold">
+            <div class="stat-number gold">9</div>
+            <div class="stat-label">Total Plot Threads</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active hooks -->
+      <div class="fade-in-up delay-1">
+        <div class="group-heading"><i class="fa-solid fa-circle-dot" style="color:#ef4444; margin-right:5px;"></i>Active</div>
+
+        <!-- Hook 1: Red Circlet Mystery -->
+        <div class="hook-card status-active open selected" id="hook-1" style="margin-bottom:10px;" onclick="toggleHook(event,'hook-1')">
+          <div class="left-border"></div>
+          <div class="hook-header">
+            <div class="hook-expand-icon"><i class="fa-solid fa-chevron-right"></i></div>
+            <div class="hook-meta">
+              <div class="hook-title-row">
+                <span class="hook-title">The Red Circlet Mystery</span>
+                <span class="hook-type-badge badge-overarch">Overarch</span>
+              </div>
+              <div class="hook-info-row">
+                <span class="hook-info-item"><span class="status-dot dot-active"></span><span style="color:#f87171;">Active</span></span>
+                <span class="hook-info-item"><i class="fa-solid fa-flag" style="font-size:10px;"></i> Introduced S12</span>
+                <span class="hook-info-item"><i class="fa-solid fa-clock" style="font-size:10px;"></i> Last: S33</span>
+                <span class="urgency-chip urgency-high">High Urgency</span>
+              </div>
+            </div>
+          </div>
+          <div class="hook-body">
+            <p class="hook-summary">An ancient artifact from the Grand War era has resurfaced. The party discovered clues in Carnegie Mellon suggesting the Circlet holds the key to an imprisoned entity. Multiple factions are searching for it.</p>
+
+            <div class="sub-hooks-label">Sub-hooks</div>
+            <ul class="sub-hook-list">
+              <li class="sub-hook-item">
+                <span class="tree-glyph">├──</span>
+                <span class="status-dot dot-active"></span>
+                <span class="sub-hook-name">Devrone's True Allegiance</span>
+                <span class="sub-hook-since">— Active since S20</span>
+                <span style="margin-left:auto; color:#6b7280; font-size:11px;">Devrone, Pale Covenant</span>
+              </li>
+              <li class="sub-hook-item">
+                <span class="tree-glyph">├──</span>
+                <span class="status-dot dot-active"></span>
+                <span class="sub-hook-name">The Imprisoned Entity</span>
+                <span class="sub-hook-since">— Active since S28</span>
+                <span style="margin-left:auto; color:#6b7280; font-size:11px;">Tower of Azul</span>
+              </li>
+              <li class="sub-hook-item">
+                <span class="tree-glyph">└──</span>
+                <span class="status-dot dot-active"></span>
+                <span class="sub-hook-name">The Circlet's Location</span>
+                <span class="sub-hook-since">— Active since S31</span>
+                <span style="margin-left:auto; color:#6b7280; font-size:11px;">Sunken Library</span>
+              </li>
+            </ul>
+
+            <div class="sub-hooks-label">Connected Entities</div>
+            <div class="entity-tags">
+              <span class="entity-tag"><i class="fa-solid fa-person" style="font-size:9px; margin-right:4px;"></i>Devrone</span>
+              <span class="entity-tag"><i class="fa-solid fa-chess-rook" style="font-size:9px; margin-right:4px;"></i>Grimwatch Keep</span>
+              <span class="entity-tag"><i class="fa-solid fa-tower-observation" style="font-size:9px; margin-right:4px;"></i>Tower of Azul</span>
+              <span class="entity-tag"><i class="fa-solid fa-skull-crossbones" style="font-size:9px; margin-right:4px;"></i>Pale Covenant</span>
+              <span class="entity-tag"><i class="fa-solid fa-book" style="font-size:9px; margin-right:4px;"></i>Sunken Library</span>
+            </div>
+            <div class="evidence-note"><i class="fa-solid fa-magnifying-glass" style="font-size:10px;"></i> 14 sources across 12 sessions</div>
+          </div>
+        </div>
+
+        <!-- Hook 2: Pale Covenant -->
+        <div class="hook-card status-active" id="hook-2" style="margin-bottom:10px;" onclick="toggleHook(event,'hook-2')">
+          <div class="left-border"></div>
+          <div class="hook-header">
+            <div class="hook-expand-icon"><i class="fa-solid fa-chevron-right"></i></div>
+            <div class="hook-meta">
+              <div class="hook-title-row">
+                <span class="hook-title">The Pale Covenant's Pursuit</span>
+                <span class="hook-type-badge badge-overarch">Overarch</span>
+              </div>
+              <div class="hook-info-row">
+                <span class="hook-info-item"><span class="status-dot dot-active"></span><span style="color:#f87171;">Active</span></span>
+                <span class="hook-info-item"><i class="fa-solid fa-flag" style="font-size:10px;"></i> Introduced S20</span>
+                <span class="hook-info-item"><i class="fa-solid fa-clock" style="font-size:10px;"></i> Last: S32</span>
+                <span class="urgency-chip urgency-high">High Urgency</span>
+              </div>
+            </div>
+          </div>
+          <div class="hook-body">
+            <p class="hook-summary">A secretive organization is tracking the party's movements. Their motives are unclear but they appear connected to the Red Circlet and ancient war-era powers.</p>
+            <div class="sub-hooks-label">Connected Entities</div>
+            <div class="entity-tags">
+              <span class="entity-tag"><i class="fa-solid fa-skull-crossbones" style="font-size:9px; margin-right:4px;"></i>Pale Covenant</span>
+              <span class="entity-tag"><i class="fa-solid fa-person" style="font-size:9px; margin-right:4px;"></i>Thoradin Ironforge</span>
+              <span class="entity-tag"><i class="fa-solid fa-person" style="font-size:9px; margin-right:4px;"></i>Devrone</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hook 3: Tower of Azul -->
+        <div class="hook-card status-active" id="hook-3" style="margin-bottom:10px;" onclick="toggleHook(event,'hook-3')">
+          <div class="left-border"></div>
+          <div class="hook-header">
+            <div class="hook-expand-icon"><i class="fa-solid fa-chevron-right"></i></div>
+            <div class="hook-meta">
+              <div class="hook-title-row">
+                <span class="hook-title">Tower of Azul Investigation</span>
+                <span class="hook-type-badge badge-overarch">Overarch</span>
+              </div>
+              <div class="hook-info-row">
+                <span class="hook-info-item"><span class="status-dot dot-active"></span><span style="color:#f87171;">Active</span></span>
+                <span class="hook-info-item"><i class="fa-solid fa-flag" style="font-size:10px;"></i> Introduced S28</span>
+                <span class="hook-info-item"><i class="fa-solid fa-clock" style="font-size:10px;"></i> Last: S33</span>
+                <span class="urgency-chip urgency-medium">Med Urgency</span>
+              </div>
+            </div>
+          </div>
+          <div class="hook-body">
+            <p class="hook-summary">The party erected a mysterious tower in Carnegie Mellon that has caused magical disturbances. Mayor Isabelle demands answers. The tower appears connected to the Red Circlet.</p>
+            <div class="sub-hooks-label">Connected Entities</div>
+            <div class="entity-tags">
+              <span class="entity-tag"><i class="fa-solid fa-tower-observation" style="font-size:9px; margin-right:4px;"></i>Tower of Azul</span>
+              <span class="entity-tag"><i class="fa-solid fa-person" style="font-size:9px; margin-right:4px;"></i>Mayor Isabelle</span>
+              <span class="entity-tag"><i class="fa-solid fa-city" style="font-size:9px; margin-right:4px;"></i>Carnegie Mellon</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hook 4: Thalorien -->
+        <div class="hook-card status-active" id="hook-4" style="margin-bottom:10px;" onclick="toggleHook(event,'hook-4')">
+          <div class="left-border"></div>
+          <div class="hook-header">
+            <div class="hook-expand-icon"><i class="fa-solid fa-chevron-right"></i></div>
+            <div class="hook-meta">
+              <div class="hook-title-row">
+                <span class="hook-title">Thalorien's Personal Quest</span>
+                <span class="hook-type-badge badge-subarch">Subarch</span>
+              </div>
+              <div class="hook-info-row">
+                <span class="hook-info-item"><span class="status-dot dot-active" style="background:#fbbf24; animation:none;"></span><span style="color:#fbbf24;">Active (Secondary)</span></span>
+                <span class="hook-info-item"><i class="fa-solid fa-flag" style="font-size:10px;"></i> Introduced S25</span>
+                <span class="hook-info-item"><i class="fa-solid fa-clock" style="font-size:10px;"></i> Last: S30</span>
+              </div>
+            </div>
+          </div>
+          <div class="hook-body">
+            <p class="hook-summary">Thalorien received word that his homeland faces a growing threat. He must balance his loyalty to the party with his duty to his people.</p>
+            <div class="sub-hooks-label">Connected Entities</div>
+            <div class="entity-tags">
+              <span class="entity-tag"><i class="fa-solid fa-person" style="font-size:9px; margin-right:4px;"></i>Thalorien</span>
+              <span class="entity-tag"><i class="fa-solid fa-tree" style="font-size:9px; margin-right:4px;"></i>Elvish Homeland</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dormant hooks -->
+      <div class="fade-in-up delay-2">
+        <div class="group-heading"><i class="fa-solid fa-moon" style="color:#4b5563; margin-right:5px;"></i>Dormant</div>
+
+        <!-- Hook 5 -->
+        <div class="hook-card status-dormant" id="hook-5" style="margin-bottom:10px;" onclick="toggleHook(event,'hook-5')">
+          <div class="left-border"></div>
+          <div class="hook-header">
+            <div class="hook-expand-icon"><i class="fa-solid fa-chevron-right"></i></div>
+            <div class="hook-meta">
+              <div class="hook-title-row">
+                <span class="hook-title">The Merchant Guild's Debt</span>
+                <span class="hook-type-badge badge-subarch">Subarch</span>
+              </div>
+              <div class="hook-info-row">
+                <span class="hook-info-item"><span class="status-dot dot-dormant"></span><span style="color:#6b7280;">Dormant</span></span>
+                <span class="hook-info-item"><i class="fa-solid fa-flag" style="font-size:10px;"></i> Introduced S15</span>
+                <span class="hook-info-item"><i class="fa-solid fa-clock" style="font-size:10px;"></i> Last: S22</span>
+              </div>
+            </div>
+          </div>
+          <div class="hook-body">
+            <p class="hook-summary">The party owes a significant debt to the Merchant Guild of Proloquad. The Guild Master has been patient, but this thread could resurface at any time.</p>
+          </div>
+        </div>
+
+        <!-- Hook 6 -->
+        <div class="hook-card status-dormant" id="hook-6" style="margin-bottom:10px;" onclick="toggleHook(event,'hook-6')">
+          <div class="left-border"></div>
+          <div class="hook-header">
+            <div class="hook-expand-icon"><i class="fa-solid fa-chevron-right"></i></div>
+            <div class="hook-meta">
+              <div class="hook-title-row">
+                <span class="hook-title">The Missing Scouts</span>
+                <span class="hook-type-badge badge-subarch">Subarch</span>
+              </div>
+              <div class="hook-info-row">
+                <span class="hook-info-item"><span class="status-dot dot-dormant"></span><span style="color:#6b7280;">Dormant</span></span>
+                <span class="hook-info-item"><i class="fa-solid fa-flag" style="font-size:10px;"></i> Introduced S18</span>
+                <span class="hook-info-item"><i class="fa-solid fa-clock" style="font-size:10px;"></i> Last: S24</span>
+              </div>
+            </div>
+          </div>
+          <div class="hook-body">
+            <p class="hook-summary">A group of Watcher scouts disappeared near the Ashlands. The party investigated briefly but was pulled to higher-priority threads.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resolved hooks -->
+      <div class="fade-in-up delay-3">
+        <div class="group-heading"><i class="fa-solid fa-check-circle" style="color:#22c55e; margin-right:5px;"></i>Resolved</div>
+
+        <!-- Hook 7 -->
+        <div class="hook-card status-resolved" id="hook-7" style="margin-bottom:10px;" onclick="toggleHook(event,'hook-7')">
+          <div class="left-border"></div>
+          <div class="hook-header">
+            <div class="hook-expand-icon"><i class="fa-solid fa-chevron-right"></i></div>
+            <div class="hook-meta">
+              <div class="hook-title-row">
+                <span class="hook-title">Dragon of Strohm-Ziak</span>
+                <span class="hook-type-badge badge-overarch">Overarch</span>
+                <span style="font-size:10px; color:#4ade80;"><i class="fa-solid fa-check" style="margin-right:3px;"></i>Resolved</span>
+              </div>
+              <div class="hook-info-row">
+                <span class="hook-info-item"><span class="status-dot dot-resolved"></span><span style="color:#4ade80;">Resolved</span></span>
+                <span class="hook-info-item"><i class="fa-solid fa-flag" style="font-size:10px;"></i> S8–S26</span>
+              </div>
+            </div>
+          </div>
+          <div class="hook-body">
+            <p class="hook-summary">A young dragon terrorized the Strohm-Ziak Heights region. The party tracked it to its lair and defeated it after a multi-session arc.</p>
+            <div style="font-size:12px; color:#4ade80; display:flex; align-items:center; gap:6px; margin-top:4px;">
+              <i class="fa-solid fa-check-circle"></i> Resolution: Party defeated the dragon
+            </div>
+          </div>
+        </div>
+
+        <!-- Hook 8 -->
+        <div class="hook-card status-resolved" id="hook-8" style="margin-bottom:10px;" onclick="toggleHook(event,'hook-8')">
+          <div class="left-border"></div>
+          <div class="hook-header">
+            <div class="hook-expand-icon"><i class="fa-solid fa-chevron-right"></i></div>
+            <div class="hook-meta">
+              <div class="hook-title-row">
+                <span class="hook-title">Ergie's Debt to the Fey</span>
+                <span class="hook-type-badge badge-subarch">Subarch</span>
+                <span style="font-size:10px; color:#4ade80;"><i class="fa-solid fa-check" style="margin-right:3px;"></i>Resolved</span>
+              </div>
+              <div class="hook-info-row">
+                <span class="hook-info-item"><span class="status-dot dot-resolved"></span><span style="color:#4ade80;">Resolved</span></span>
+                <span class="hook-info-item"><i class="fa-solid fa-flag" style="font-size:10px;"></i> S5–S19</span>
+              </div>
+            </div>
+          </div>
+          <div class="hook-body">
+            <p class="hook-summary">Ergie owed a debt to a powerful Fey patron. After completing a harrowing quest in the Fey realm, the debt was settled.</p>
+            <div style="font-size:12px; color:#4ade80; display:flex; align-items:center; gap:6px; margin-top:4px;">
+              <i class="fa-solid fa-check-circle"></i> Resolution: Debt paid through quest completion
+            </div>
+          </div>
+        </div>
+
+        <!-- Hook 9 -->
+        <div class="hook-card status-resolved" id="hook-9" style="margin-bottom:10px;" onclick="toggleHook(event,'hook-9')">
+          <div class="left-border"></div>
+          <div class="hook-header">
+            <div class="hook-expand-icon"><i class="fa-solid fa-chevron-right"></i></div>
+            <div class="hook-meta">
+              <div class="hook-title-row">
+                <span class="hook-title">The Poisoned Well of Grimwatch</span>
+                <span class="hook-type-badge badge-subarch">Subarch</span>
+                <span style="font-size:10px; color:#4ade80;"><i class="fa-solid fa-check" style="margin-right:3px;"></i>Resolved</span>
+              </div>
+              <div class="hook-info-row">
+                <span class="hook-info-item"><span class="status-dot dot-resolved"></span><span style="color:#4ade80;">Resolved</span></span>
+                <span class="hook-info-item"><i class="fa-solid fa-flag" style="font-size:10px;"></i> S10–S14</span>
+              </div>
+            </div>
+          </div>
+          <div class="hook-body">
+            <p class="hook-summary">Grimwatch Keep's primary water supply was poisoned by an unknown agent. The party traced the contamination to a saboteur working for a rival lord.</p>
+            <div style="font-size:12px; color:#4ade80; display:flex; align-items:center; gap:6px; margin-top:4px;">
+              <i class="fa-solid fa-check-circle"></i> Resolution: Source identified and neutralized
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /hooks-col -->
+
+    <!-- Right column: detail panel -->
+    <div class="detail-col fade-in-up delay-2">
+
+      <!-- Detail card: Red Circlet expanded view -->
+      <div class="detail-card">
+        <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:4px;">
+          <div>
+            <div class="detail-card-title">The Red Circlet Mystery</div>
+            <div class="detail-card-subtitle"><i class="fa-solid fa-fire" style="color:#f97316; margin-right:4px;"></i>Overarch &mdash; High Urgency</div>
+          </div>
+          <span class="urgency-chip urgency-high" style="margin-top:2px;">Active</span>
+        </div>
+
+        <p class="detail-narrative">An artifact of immense power from the Grand War era has resurfaced after centuries of silence. The party first encountered references to the Red Circlet in Session 12 when deciphering runes beneath Carnegie Mellon — runes that described a binding ritual capable of imprisoning a god-like entity.</p>
+        <p class="detail-narrative">Since then, clues have multiplied across the campaign. The Pale Covenant appears to have been searching for the Circlet for decades. Devrone's shifting loyalties may place him as an agent of the Covenant, or perhaps something older still. The Sunken Library is believed to hold the Circlet's last known location — but the Tower of Azul's sudden appearance may have triggered something already set in motion.</p>
+
+        <!-- Sub-hooks in detail -->
+        <div class="sub-hooks-label" style="margin-bottom:8px;">Sub-hook Status</div>
+        <div style="display:flex; flex-direction:column; gap:5px; margin-bottom:16px;">
+          <div style="display:flex; align-items:center; gap:8px; font-size:12px; padding:6px 8px; background:rgba(239,68,68,.06); border:1px solid rgba(239,68,68,.15); border-radius:6px;">
+            <span class="status-dot dot-active"></span>
+            <span style="color:#e5e5e5; font-weight:500;">Devrone's True Allegiance</span>
+            <span style="margin-left:auto; color:#6b7280;">S20+</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; font-size:12px; padding:6px 8px; background:rgba(239,68,68,.06); border:1px solid rgba(239,68,68,.15); border-radius:6px;">
+            <span class="status-dot dot-active"></span>
+            <span style="color:#e5e5e5; font-weight:500;">The Imprisoned Entity</span>
+            <span style="margin-left:auto; color:#6b7280;">S28+</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; font-size:12px; padding:6px 8px; background:rgba(239,68,68,.06); border:1px solid rgba(239,68,68,.15); border-radius:6px;">
+            <span class="status-dot dot-active"></span>
+            <span style="color:#e5e5e5; font-weight:500;">The Circlet's Location</span>
+            <span style="margin-left:auto; color:#6b7280;">S31+</span>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="sub-hooks-label" style="margin-bottom:12px;">Arc Timeline</div>
+        <div class="timeline" style="margin-bottom:24px;">
+          <div class="timeline-event">
+            <div class="timeline-tooltip">First mention in rune inscription</div>
+            <div class="timeline-node">S12</div>
+            <div class="timeline-label">First mention</div>
+          </div>
+          <div class="timeline-event">
+            <div class="timeline-tooltip">Clue found in abandoned keep</div>
+            <div class="timeline-node">S19</div>
+            <div class="timeline-label">Clue found</div>
+          </div>
+          <div class="timeline-event">
+            <div class="timeline-tooltip">Tower of Azul connection revealed</div>
+            <div class="timeline-node">S28</div>
+            <div class="timeline-label">Tower link</div>
+          </div>
+          <div class="timeline-event">
+            <div class="timeline-tooltip">Sunken Library identified as location</div>
+            <div class="timeline-node">S31</div>
+            <div class="timeline-label">Library lead</div>
+          </div>
+          <div class="timeline-event">
+            <div class="timeline-tooltip">Carnegie Mellon investigation active</div>
+            <div class="timeline-node" style="border-color:var(--gold); box-shadow:0 0 8px rgba(230,184,0,.4);">S33</div>
+            <div class="timeline-label" style="color:var(--gold-mid);">Now</div>
+          </div>
+        </div>
+
+        <!-- Connected entities -->
+        <div class="sub-hooks-label" style="margin-bottom:8px;">Connected Entities</div>
+        <div class="entity-tags" style="margin-bottom:16px;">
+          <span class="entity-tag"><i class="fa-solid fa-person" style="font-size:9px; margin-right:4px;"></i>Devrone</span>
+          <span class="entity-tag"><i class="fa-solid fa-chess-rook" style="font-size:9px; margin-right:4px;"></i>Grimwatch Keep</span>
+          <span class="entity-tag"><i class="fa-solid fa-tower-observation" style="font-size:9px; margin-right:4px;"></i>Tower of Azul</span>
+          <span class="entity-tag"><i class="fa-solid fa-skull-crossbones" style="font-size:9px; margin-right:4px;"></i>Pale Covenant</span>
+          <span class="entity-tag"><i class="fa-solid fa-book" style="font-size:9px; margin-right:4px;"></i>Sunken Library</span>
+        </div>
+
+        <!-- DM Notes -->
+        <div class="dm-note">
+          <i class="fa-solid fa-lock"></i>
+          <span>2 DM-only notes attached</span>
+          <button onclick="event.stopPropagation();" style="margin-left:auto; font-size:11px; padding:3px 8px; background:rgba(249,115,22,.15); border:1px solid rgba(249,115,22,.3); border-radius:4px; color:#f97316; cursor:pointer; font-family:'Inter',sans-serif;">View</button>
+        </div>
+
+        <!-- Inquiry -->
+        <div class="inquiry-box">
+          <div class="inquiry-label">Contextual Inquiry</div>
+          <input class="inquiry-input" type="text" value="Ask about the Red Circlet..." onfocus="this.select()">
+          <div class="qa-item">
+            <div class="qa-q">What factions are searching for the Circlet?</div>
+            <div class="qa-a">The Pale Covenant is the most active known faction. Devrone may represent a third, unknown interest. The party itself now has reason to secure it first.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hook Relationship Visualization -->
+      <div class="detail-card">
+        <div class="detail-card-title" style="font-size:13px; margin-bottom:4px;"><i class="fa-solid fa-diagram-project" style="color:var(--gold-mid); margin-right:6px;"></i>Hook Relationships</div>
+        <div class="detail-card-subtitle">Connection map for active overarches</div>
+        <div class="rel-tree">
+          <div><span class="rel-root">The Red Circlet Mystery</span></div>
+          <div style="margin-left:8px;"><span class="rel-branch">├── </span><span class="rel-child">Devrone's True Allegiance</span> <span class="rel-via">(via Devrone)</span></div>
+          <div style="margin-left:8px;"><span class="rel-branch">├── </span><span class="rel-child">The Pale Covenant's Pursuit</span> <span class="rel-via">(via Pale Covenant)</span></div>
+          <div style="margin-left:8px;"><span class="rel-branch">├── </span><span class="rel-child">Tower of Azul Investigation</span> <span class="rel-via">(via Tower of Azul)</span></div>
+          <div style="margin-left:8px;"><span class="rel-branch">└── </span><span class="rel-child">The Imprisoned Entity</span> <span class="rel-via">(via Circlet lore)</span></div>
+          <div style="margin-top:10px;"><span class="rel-root" style="color:#a78bfa;">Thalorien's Personal Quest</span></div>
+          <div style="margin-left:8px;"><span class="rel-branch">└── </span><span class="rel-child">Elvish Homeland Threat</span> <span class="rel-via">(isolated arc)</span></div>
+        </div>
+      </div>
+
+    </div><!-- /detail-col -->
+
+  </div><!-- /main-content -->
+</div><!-- /app-body -->
+
+<script>
+  function toggleHook(event, hookId) {
+    // Don't toggle on entity tag or button clicks
+    if (event.target.closest('.entity-tag') || event.target.closest('button') || event.target.closest('input')) return;
+
+    var card = document.getElementById(hookId);
+    var isOpen = card.classList.contains('open');
+
+    // Close all
+    document.querySelectorAll('.hook-card').forEach(function(c) {
+      c.classList.remove('open', 'selected');
+    });
+
+    // Toggle clicked
+    if (!isOpen) {
+      card.classList.add('open', 'selected');
+    }
+  }
+
+  // Entity tag hover glow (already via CSS :hover, but add ripple feedback)
+  document.querySelectorAll('.entity-tag').forEach(function(tag) {
+    tag.addEventListener('click', function(e) {
+      e.stopPropagation();
+      // Brief pulse
+      this.style.transition = 'all .1s';
+      this.style.boxShadow = '0 0 16px rgba(230,184,0,.5)';
+      var self = this;
+      setTimeout(function() {
+        self.style.transition = 'all .3s';
+        self.style.boxShadow = '';
+      }, 300);
+    });
+  });
+
+  // Timeline node hover tooltips (handled via CSS, but ensure z-index stacking)
+  document.querySelectorAll('.timeline-event').forEach(function(evt) {
+    evt.addEventListener('mouseenter', function() {
+      var tooltip = this.querySelector('.timeline-tooltip');
+      if (tooltip) tooltip.style.display = 'block';
+    });
+    evt.addEventListener('mouseleave', function() {
+      var tooltip = this.querySelector('.timeline-tooltip');
+      if (tooltip) tooltip.style.display = '';
+    });
+  });
+
+  // Inquiry input: pre-populated Q&A swap
+  var inquiryInput = document.querySelector('.inquiry-input');
+  var questions = [
+    { q: 'What factions are searching for the Circlet?', a: 'The Pale Covenant is the most active known faction. Devrone may represent a third, unknown interest. The party itself now has reason to secure it first.' },
+    { q: 'What is the imprisoned entity?', a: 'Unknown — DM notes suggest a war-era deity or primordial, sealed using the Circlet as a binding focus. Its alignment and intentions remain hidden.' },
+    { q: 'Where is the Sunken Library?', a: 'Last known coordinates place it beneath the eastern Ashlands, submerged in a magically preserved vault. Access may require the Circlet itself.' },
+  ];
+  var qIdx = 0;
+  var qaQ = document.querySelector('.qa-q');
+  var qaA = document.querySelector('.qa-a');
+
+  if (inquiryInput && qaQ && qaA) {
+    inquiryInput.addEventListener('focus', function() {
+      this.value = '';
+    });
+    inquiryInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && this.value.trim()) {
+        qIdx = (qIdx + 1) % questions.length;
+        qaQ.textContent = questions[qIdx].q;
+        qaA.textContent = questions[qIdx].a;
+        this.value = '';
+        this.placeholder = 'Ask another question...';
+      }
+    });
+    inquiryInput.addEventListener('blur', function() {
+      if (!this.value) this.value = 'Ask about the Red Circlet...';
+    });
+  }
+</script>
+</body>
+</html>

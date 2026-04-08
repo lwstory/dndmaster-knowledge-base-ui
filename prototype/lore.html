@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DndMaster — Lore — Legends of Faltrad</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: { colors: {
+      parchment: '#f5e6c8',
+      gold: { 50: '#fff9e6', 100: '#fff0b3', 200: '#ffe680', 300: '#ffd94d', 400: '#ffcc1a', 500: '#e6b800', 600: '#b38f00', 700: '#806600', 800: '#4d3d00', 900: '#1a1400' },
+      ember: { 400: '#f97316', 500: '#ea580c', 600: '#c2410c' },
+      dragon: { 800: '#1a1020', 850: '#150d1a', 900: '#0f0a14', 950: '#0a0710' },
+    }, fontFamily: { display: ['Cinzel', 'serif'], body: ['Inter', 'sans-serif'] } } }
+  }
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-deepest:   #0f0a14;
+    --bg-deep:      #1a1020;
+    --bg-mid:       #150d1a;
+    --gold:         #e6b800;
+    --gold-light:   #f0cc33;
+    --gold-dim:     rgba(230,184,0,0.35);
+    --gold-faint:   rgba(230,184,0,0.12);
+    --ember:        #c0440a;
+    --text-primary: #e5e5e5;
+    --text-secondary: #9ca3af;
+    --text-dim:     #6b5a80;
+    --card-bg:      linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    --card-border:  1px solid rgba(230,184,0,0.12);
+    --sidebar-w:    252px;
+    --header-h:     60px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-deepest);
+    color: var(--text-primary);
+    min-width: 1100px;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes goldPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(230,184,0,.2); }
+    50%      { box-shadow: 0 0 20px rgba(230,184,0,.5); }
+  }
+  @keyframes subtlePulse {
+    0%, 100% { opacity: .8; }
+    50%      { opacity: 1; }
+  }
+
+  .fade-in    { animation: fadeIn .5s ease both; }
+  .fade-in-up { animation: fadeInUp .45s ease both; }
+  .d1 { animation-delay: .05s; }
+  .d2 { animation-delay: .12s; }
+  .d3 { animation-delay: .20s; }
+  .d4 { animation-delay: .28s; }
+  .d5 { animation-delay: .36s; }
+  .d6 { animation-delay: .44s; }
+
+  /* ── Header ── */
+  header {
+    height: var(--header-h);
+    background: linear-gradient(90deg, #0a0614, #150d1a 45%, #1e1228);
+    border-bottom: 1px solid var(--gold-dim);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 0;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+  .brand {
+    font-family: 'Cinzel', serif;
+    font-size: 21px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), #b88e00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-left: 6px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .header-divider {
+    width: 1px; height: 30px;
+    background: var(--gold-dim);
+    margin: 0 20px;
+    flex-shrink: 0;
+  }
+
+  /* Domain nav */
+  .domain-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+  }
+  .domain-nav a {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 4px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    letter-spacing: .5px;
+    transition: color .15s, background .15s;
+  }
+  .domain-nav a:hover { color: var(--text-primary); background: rgba(255,255,255,.05); }
+  .domain-nav a.active {
+    color: var(--gold);
+    background: rgba(230,184,0,.1);
+    border: 1px solid rgba(230,184,0,.2);
+  }
+
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .icon-btn {
+    font-size: 17px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    position: relative;
+    transition: color .15s;
+  }
+  .icon-btn:hover { color: var(--gold-light); }
+  .icon-btn .dot {
+    position: absolute; top: -2px; right: -3px;
+    width: 7px; height: 7px;
+    background: #d44; border-radius: 50%;
+    animation: subtlePulse 2s infinite;
+  }
+  .user-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3d2a5c, #5c3d8a);
+    border: 2px solid var(--gold-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--gold);
+    cursor: pointer;
+    transition: border-color .15s;
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+  }
+  .user-avatar:hover { border-color: var(--gold); }
+
+  /* ── App Body ── */
+  .app-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── Lore Categories Sidebar ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: linear-gradient(180deg, #0e0918, #12091c);
+    border-right: 1px solid var(--gold-faint);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(230,184,0,.2); border-radius: 2px; }
+
+  .sidebar-section-title {
+    padding: 16px 16px 8px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    color: rgba(230,184,0,.4);
+    font-weight: 600;
+  }
+
+  .tree { padding: 4px 8px 16px; }
+
+  .tree-group { margin-bottom: 2px; }
+
+  .tree-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: background .15s, color .15s;
+    user-select: none;
+  }
+  .tree-header:hover { background: rgba(255,255,255,.04); color: var(--text-primary); }
+
+  .tree-toggle {
+    font-size: 9px;
+    color: var(--text-dim);
+    width: 10px;
+    flex-shrink: 0;
+    transition: transform .2s;
+    display: inline-block;
+  }
+  .tree-toggle.open { transform: rotate(90deg); }
+
+  .tree-children { display: block; }
+  .tree-children.collapsed { display: none; }
+
+  .tree-leaf {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px 5px 26px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--text-secondary);
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+  }
+  .tree-leaf:hover { background: rgba(255,255,255,.04); color: var(--text-primary); }
+  .tree-leaf.active {
+    background: rgba(230,184,0,.1);
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .tree-leaf.active::before {
+    content: '';
+    position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 2px; background: var(--gold);
+    border-radius: 1px;
+  }
+
+  .sidebar-divider {
+    height: 1px;
+    background: var(--gold-faint);
+    margin: 6px 12px;
+  }
+
+  /* ── Main ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-deepest);
+  }
+
+  /* Breadcrumb */
+  .breadcrumb-bar {
+    padding: 10px 28px;
+    background: linear-gradient(90deg, rgba(21,13,26,.9), rgba(15,10,20,.8));
+    border-bottom: 1px solid var(--gold-faint);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .bc-link {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color .15s;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .bc-link:hover { color: var(--gold-light); }
+  .bc-sep { font-size: 10px; color: var(--text-dim); }
+  .bc-current {
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 600;
+    font-family: 'Cinzel', serif;
+  }
+  .bc-icon { font-size: 11px; color: var(--text-dim); margin-right: 4px; }
+
+  /* Scrollable content area */
+  .content-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 28px 40px;
+  }
+  .content-scroll::-webkit-scrollbar { width: 5px; }
+  .content-scroll::-webkit-scrollbar-track { background: transparent; }
+  .content-scroll::-webkit-scrollbar-thumb { background: rgba(230,184,0,.15); border-radius: 3px; }
+
+  /* Two-column layout: main detail + key facts panel */
+  .lore-layout {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  /* Hero banner */
+  .hero-banner {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(230,184,0,.2);
+    box-shadow: 0 0 20px rgba(230,184,0,0.15);
+    margin-bottom: 0;
+  }
+  .hero-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(10,7,16,.1) 0%, rgba(10,7,16,.75) 70%, rgba(10,7,16,.97) 100%);
+  }
+  .hero-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px 24px 22px;
+  }
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold);
+    background: rgba(230,184,0,.12);
+    border: 1px solid rgba(230,184,0,.25);
+    border-radius: 3px;
+    padding: 3px 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #f5e6c8;
+    text-shadow: 0 2px 12px rgba(0,0,0,.8);
+    line-height: 1.2;
+  }
+  .hero-subtitle {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  /* Card */
+  .card {
+    background: linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    border: 1px solid rgba(230,184,0,0.12);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gold-faint);
+  }
+
+  /* Narrative */
+  .narrative p {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text-primary);
+    margin-bottom: 14px;
+  }
+  .narrative p:last-child { margin-bottom: 0; }
+
+  /* Key facts */
+  .key-fact {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+  }
+  .key-fact:last-child { border-bottom: none; padding-bottom: 0; }
+  .key-fact:first-child { padding-top: 0; }
+  .kf-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  .kf-value {
+    font-size: 13px;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .kf-value.gold { color: var(--gold); }
+
+  /* Related entity cards */
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .related-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(230,184,0,.08);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background .15s, border-color .2s, box-shadow .2s;
+    text-decoration: none;
+  }
+  .related-card:hover {
+    background: rgba(230,184,0,.06);
+    border-color: rgba(230,184,0,.25);
+    box-shadow: 0 0 12px rgba(230,184,0,.1);
+  }
+  .related-icon {
+    font-size: 18px;
+    width: 28px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .related-name {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.3;
+  }
+  .related-type {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 1px;
+  }
+  .related-card.connected .related-name { color: #f97316; }
+  .related-card.connected {
+    border-color: rgba(249,115,22,.15);
+  }
+  .related-card.connected:hover {
+    border-color: rgba(249,115,22,.35);
+    box-shadow: 0 0 12px rgba(249,115,22,.12);
+  }
+
+  /* Evidence list */
+  .evidence-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: inherit;
+    padding: 0;
+  }
+  .evidence-list { margin-top: 12px; }
+  .evidence-list.collapsed { display: none; }
+  .evidence-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+  }
+  .evidence-item:last-child { border-bottom: none; }
+  .ev-icon {
+    width: 28px; height: 28px;
+    border-radius: 5px;
+    background: rgba(230,184,0,.08);
+    border: 1px solid rgba(230,184,0,.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+    color: var(--gold);
+  }
+  .ev-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    line-height: 1.3;
+  }
+  .ev-desc {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+  .ev-badge {
+    margin-left: auto;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: rgba(230,184,0,.1);
+    color: var(--gold);
+    border: 1px solid rgba(230,184,0,.2);
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+  .ev-badge.primary {
+    background: rgba(230,184,0,.15);
+  }
+
+  /* Contextual inquiry */
+  .inquiry-box {
+    background: linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    border: 1px solid rgba(230,184,0,0.18);
+    border-radius: 10px;
+    padding: 20px 22px;
+    box-shadow: 0 0 20px rgba(230,184,0,0.08);
+    margin-top: 20px;
+  }
+  .inquiry-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .inquiry-question {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    background: rgba(255,255,255,.03);
+    border-left: 2px solid rgba(230,184,0,.3);
+    border-radius: 0 5px 5px 0;
+  }
+  .inquiry-response {
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--text-primary);
+    padding: 14px 16px;
+    background: rgba(230,184,0,.04);
+    border: 1px solid rgba(230,184,0,.1);
+    border-radius: 7px;
+  }
+  .citation {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    color: var(--gold);
+    background: rgba(230,184,0,.1);
+    border: 1px solid rgba(230,184,0,.2);
+    border-radius: 3px;
+    padding: 1px 6px;
+    vertical-align: middle;
+    cursor: pointer;
+    transition: background .15s;
+    text-decoration: none;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .citation:hover { background: rgba(230,184,0,.18); }
+  .inquiry-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .inquiry-input {
+    flex: 1;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(230,184,0,.15);
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-size: 13px;
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    transition: border-color .15s;
+  }
+  .inquiry-input:focus { border-color: rgba(230,184,0,.4); }
+  .inquiry-input::placeholder { color: var(--text-dim); }
+  .inquiry-send-btn {
+    padding: 9px 16px;
+    background: rgba(230,184,0,.12);
+    border: 1px solid rgba(230,184,0,.25);
+    border-radius: 6px;
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, box-shadow .15s;
+    font-family: 'Inter', sans-serif;
+    white-space: nowrap;
+  }
+  .inquiry-send-btn:hover {
+    background: rgba(230,184,0,.2);
+    box-shadow: 0 0 10px rgba(230,184,0,.15);
+  }
+
+  /* Stats row under hero */
+  .stats-row {
+    display: flex;
+    gap: 20px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--gold-faint);
+    margin-bottom: 20px;
+  }
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .stat-item i { font-size: 11px; color: var(--gold); }
+  .stat-item strong { color: var(--text-primary); }
+
+  /* Section spacer */
+  .section-gap { margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <span class="brand">DndMaster</span>
+  <span class="brand-sub">Legends of Faltrad</span>
+  <div class="header-divider"></div>
+  <nav class="domain-nav">
+    <a href="#">Sessions</a>
+    <a href="#">Characters</a>
+    <a href="#">Locations</a>
+    <a href="#" class="active"><i class="fa-solid fa-book-open" style="margin-right:5px;font-size:11px;"></i>Lore</a>
+    <a href="#">Hooks</a>
+    <a href="#">Items</a>
+  </nav>
+  <div class="header-right">
+    <div class="icon-btn"><i class="fa-solid fa-magnifying-glass"></i></div>
+    <div class="icon-btn"><i class="fa-solid fa-bell"></i><span class="dot"></span></div>
+    <div class="user-avatar">DM</div>
+  </div>
+</header>
+
+<!-- ── App Body ── -->
+<div class="app-body">
+
+  <!-- ── Lore Categories Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-section-title">Lore Categories</div>
+    <div class="tree">
+
+      <!-- Civilizations & Peoples -->
+      <div class="tree-group">
+        <div class="tree-header" onclick="toggleTree(this)">
+          <span class="tree-toggle open">&#9654;</span>
+          <i class="fa-solid fa-city" style="font-size:10px; color:var(--gold); opacity:.7;"></i>
+          Civilizations &amp; Peoples
+        </div>
+        <div class="tree-children">
+          <div class="tree-leaf">The Faltrad Empire</div>
+          <div class="tree-leaf">Elvish Kingdoms</div>
+          <div class="tree-leaf">Dwarven Clans</div>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- History -->
+      <div class="tree-group">
+        <div class="tree-header" onclick="toggleTree(this)">
+          <span class="tree-toggle open">&#9654;</span>
+          <i class="fa-solid fa-scroll" style="font-size:10px; color:var(--gold); opacity:.7;"></i>
+          History
+        </div>
+        <div class="tree-children">
+          <div class="tree-leaf active">The Grand War</div>
+          <div class="tree-leaf">The Sundering</div>
+          <div class="tree-leaf">The Age of Silence</div>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Religions & Deities -->
+      <div class="tree-group">
+        <div class="tree-header" onclick="toggleTree(this)">
+          <span class="tree-toggle open">&#9654;</span>
+          <i class="fa-solid fa-sun" style="font-size:10px; color:var(--gold); opacity:.7;"></i>
+          Religions &amp; Deities
+        </div>
+        <div class="tree-children">
+          <div class="tree-leaf">The Pantheon of Light</div>
+          <div class="tree-leaf">The Old Gods</div>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Magic Systems -->
+      <div class="tree-group">
+        <div class="tree-header" onclick="toggleTree(this)">
+          <span class="tree-toggle open">&#9654;</span>
+          <i class="fa-solid fa-wand-sparkles" style="font-size:10px; color:var(--gold); opacity:.7;"></i>
+          Magic Systems
+        </div>
+        <div class="tree-children">
+          <div class="tree-leaf">Arcane Traditions</div>
+          <div class="tree-leaf">The Weave</div>
+        </div>
+      </div>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Factions & Organizations -->
+      <div class="tree-group">
+        <div class="tree-header" onclick="toggleTree(this)">
+          <span class="tree-toggle open">&#9654;</span>
+          <i class="fa-solid fa-shield-halved" style="font-size:10px; color:var(--gold); opacity:.7;"></i>
+          Factions &amp; Organizations
+        </div>
+        <div class="tree-children">
+          <div class="tree-leaf">The Pale Covenant</div>
+          <div class="tree-leaf">Merchant Guild of Proloquad</div>
+          <div class="tree-leaf">The Watchers</div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ── Main Content ── -->
+  <main class="main">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-bar">
+      <i class="bc-icon fa-solid fa-book-open"></i>
+      <span class="bc-link">Lore</span>
+      <span class="bc-sep"><i class="fa-solid fa-chevron-right" style="font-size:8px;"></i></span>
+      <span class="bc-link">History</span>
+      <span class="bc-sep"><i class="fa-solid fa-chevron-right" style="font-size:8px;"></i></span>
+      <span class="bc-current">The Grand War</span>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="content-scroll">
+
+      <!-- Hero Banner -->
+      <div class="hero-banner fade-in">
+        <img src="file:///home/lstory/Desktop/Desktop%20Images/02ffd38c-c8f3-4207-be88-378b0a65b8c6.png" alt="The Grand War" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg, #1a0d26, #2a1040, #0f0a14)';">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="hero-tag"><i class="fa-solid fa-scroll"></i> History</div>
+          <div class="hero-title">The Grand War</div>
+          <div class="hero-subtitle">A continent-spanning conflict that reshaped Faltrad &mdash; ~300 years ago &bull; 47-year duration</div>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row fade-in d1">
+        <div class="stat-item"><i class="fa-solid fa-clock-rotate-left"></i> <strong>~300 years ago</strong> &mdash; 47 years</div>
+        <div class="stat-item"><i class="fa-solid fa-link"></i> Referenced <strong>31</strong> sessions</div>
+        <div class="stat-item"><i class="fa-solid fa-file-lines"></i> <strong>8</strong> evidence sources</div>
+        <div class="stat-item" style="margin-left:auto;"><i class="fa-solid fa-circle" style="color:#4ade80;font-size:7px;"></i> <span style="color:#4ade80;font-weight:500;">Active thread</span></div>
+      </div>
+
+      <!-- Two-column layout -->
+      <div class="lore-layout">
+
+        <!-- Left: Narrative + Evidence + Inquiry -->
+        <div>
+
+          <!-- Narrative -->
+          <div class="card fade-in-up d2">
+            <div class="card-title"><i class="fa-solid fa-feather-pointed"></i> Narrative</div>
+            <div class="narrative">
+              <p>The Grand War was a continent-spanning conflict that reshaped the political landscape of Faltrad nearly three centuries ago. What began as a territorial dispute between the Faltrad Empire and the Elvish Kingdoms of the eastern reaches escalated into a devastating war that drew in every major civilization on the continent.</p>
+              <p>The war lasted forty-seven years, consuming three generations of soldiers and leaving scars on the land that persist to this day. The Dwarven Clans of Strohm-Ziak initially remained neutral, but were drawn in when Imperial forces attempted to seize their mountain passes for strategic advantage. The dwarves' entry tipped the balance, and their engineering prowess proved decisive in the Siege of the Pale Gates.</p>
+              <p>The war ended with the Treaty of Faltrad, which established the current political boundaries and created the Watchers &mdash; a cross-civilization peacekeeping order. However, many believe the treaty merely paused hostilities rather than resolving the underlying tensions. The discovery of the Red Circlet in recent sessions has raised questions about whether ancient war-era artifacts may reignite old conflicts.</p>
+              <p>The party has encountered Grand War relics, battlefields, and descendants of key figures throughout their adventures, making this one of the deepest lore threads in the campaign.</p>
+            </div>
+          </div>
+
+          <!-- Related Entities -->
+          <div class="card section-gap fade-in-up d3">
+            <div class="card-title"><i class="fa-solid fa-diagram-project"></i> Related Entities</div>
+            <div class="related-grid">
+              <a class="related-card" href="#">
+                <div class="related-icon">&#127984;</div>
+                <div>
+                  <div class="related-name">Faltrad Empire</div>
+                  <div class="related-type">Civilization</div>
+                </div>
+              </a>
+              <a class="related-card" href="#">
+                <div class="related-icon">&#129481;</div>
+                <div>
+                  <div class="related-name">Elvish Kingdoms</div>
+                  <div class="related-type">Civilization</div>
+                </div>
+              </a>
+              <a class="related-card" href="#">
+                <div class="related-icon">&#9935;&#65039;</div>
+                <div>
+                  <div class="related-name">Dwarven Clans of Strohm-Ziak</div>
+                  <div class="related-type">Civilization</div>
+                </div>
+              </a>
+              <a class="related-card" href="#">
+                <div class="related-icon">&#128065;&#65039;</div>
+                <div>
+                  <div class="related-name">The Watchers</div>
+                  <div class="related-type">Faction</div>
+                </div>
+              </a>
+              <a class="related-card connected" href="#">
+                <div class="related-icon">&#128308;</div>
+                <div>
+                  <div class="related-name">The Red Circlet</div>
+                  <div class="related-type" style="color:#f97316;">Hook &mdash; Connected</div>
+                </div>
+              </a>
+              <a class="related-card" href="#">
+                <div class="related-icon">&#128205;</div>
+                <div>
+                  <div class="related-name">Strohm-Ziak Heights</div>
+                  <div class="related-type">Location &mdash; Battlefield</div>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Evidence Sources -->
+          <div class="card section-gap fade-in-up d4">
+            <div class="card-title">
+              <button class="evidence-toggle-btn" onclick="toggleEvidence(this)">
+                <span style="display:flex;align-items:center;gap:8px;font-family:'Cinzel',serif;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);">
+                  <i class="fa-solid fa-file-lines"></i> Evidence Sources
+                  <span style="font-family:'Inter',sans-serif;font-size:11px;background:rgba(230,184,0,.15);border:1px solid rgba(230,184,0,.25);border-radius:10px;padding:1px 8px;letter-spacing:0;">8</span>
+                </span>
+                <i class="fa-solid fa-chevron-up" style="font-size:11px;color:var(--text-dim);transition:transform .2s;" id="ev-chevron"></i>
+              </button>
+            </div>
+            <div class="evidence-list" id="evidence-list">
+              <div class="evidence-item">
+                <div class="ev-icon"><i class="fa-solid fa-star"></i></div>
+                <div style="flex:1;">
+                  <div class="ev-title">Starting Lore: The Grand War</div>
+                  <div class="ev-desc">Primary source &mdash; foundational campaign lore established at session 0</div>
+                </div>
+                <div class="ev-badge primary">Primary</div>
+              </div>
+              <div class="evidence-item">
+                <div class="ev-icon"><i class="fa-solid fa-scroll"></i></div>
+                <div style="flex:1;">
+                  <div class="ev-title">Session 2 Transcript</div>
+                  <div class="ev-desc">Party first learns of the Grand War from the village elder</div>
+                </div>
+                <div class="ev-badge">Session 2</div>
+              </div>
+              <div class="evidence-item">
+                <div class="ev-icon"><i class="fa-solid fa-scroll"></i></div>
+                <div style="flex:1;">
+                  <div class="ev-title">Session 12 Transcript</div>
+                  <div class="ev-desc">Devrone mentions a war-era artifact recovered from the eastern ruins</div>
+                </div>
+                <div class="ev-badge">Session 12</div>
+              </div>
+              <div class="evidence-item">
+                <div class="ev-icon"><i class="fa-solid fa-scroll"></i></div>
+                <div style="flex:1;">
+                  <div class="ev-title">Session 19 Transcript</div>
+                  <div class="ev-desc">Party visits a Grand War battlefield and discovers mass graves near Strohm-Ziak</div>
+                </div>
+                <div class="ev-badge">Session 19</div>
+              </div>
+              <div class="evidence-item">
+                <div class="ev-icon" style="background:rgba(249,115,22,.08);border-color:rgba(249,115,22,.2);color:#f97316;"><i class="fa-solid fa-circle-dot"></i></div>
+                <div style="flex:1;">
+                  <div class="ev-title">DM Notes: Red Circlet Origins</div>
+                  <div class="ev-desc">Connects the Red Circlet to a war-era general; raises possibility of artifact reactivation</div>
+                </div>
+                <div class="ev-badge" style="border-color:rgba(249,115,22,.3);color:#f97316;background:rgba(249,115,22,.08);">Hook</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Contextual Inquiry -->
+          <div class="inquiry-box fade-in-up d5">
+            <div class="inquiry-label"><i class="fa-solid fa-comments"></i> Contextual Inquiry</div>
+            <div class="inquiry-question">"How does the Red Circlet connect to the Grand War?"</div>
+            <div class="inquiry-response">
+              Based on DM notes and session evidence, the Red Circlet is believed to have belonged to <strong>General Arveth Tal</strong>, a key Imperial commander during the Grand War. It was likely imbued with war-magic during the Siege of the Pale Gates and subsequently lost when Arveth fell in battle.
+              <a class="citation" href="#"><i class="fa-solid fa-file-lines" style="font-size:9px;"></i> DM Notes</a>
+              The party's discovery of the Circlet in Session 28 places it three centuries after the war's end, raising the question of whether its original enchantments remain active.
+              <a class="citation" href="#"><i class="fa-solid fa-scroll" style="font-size:9px;"></i> Session 28</a>
+              &nbsp;If so, it may function as a beacon or key related to the Treaty of Faltrad's hidden clauses.
+              <a class="citation" href="#"><i class="fa-solid fa-star" style="font-size:9px;"></i> Starting Lore</a>
+            </div>
+            <div class="inquiry-input-row">
+              <input type="text" class="inquiry-input" placeholder="Ask about The Grand War..." value="What was the Siege of the Pale Gates?">
+              <button class="inquiry-send-btn"><i class="fa-solid fa-paper-plane" style="font-size:11px;margin-right:6px;"></i> Ask</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Key Facts panel -->
+        <div>
+          <div class="card fade-in-up d2" style="position:sticky;top:24px;">
+            <div class="card-title"><i class="fa-solid fa-list-check"></i> Key Facts</div>
+            <div>
+              <div class="key-fact">
+                <div class="kf-label">Period</div>
+                <div class="kf-value gold">~300 years ago</div>
+              </div>
+              <div class="key-fact">
+                <div class="kf-label">Duration</div>
+                <div class="kf-value">47 years</div>
+              </div>
+              <div class="key-fact">
+                <div class="kf-label">Major Parties</div>
+                <div class="kf-value" style="font-size:12.5px;">Faltrad Empire, Elvish Kingdoms, Dwarven Clans</div>
+              </div>
+              <div class="key-fact">
+                <div class="kf-label">Resolution</div>
+                <div class="kf-value">Treaty of Faltrad</div>
+              </div>
+              <div class="key-fact">
+                <div class="kf-label">First Referenced</div>
+                <div class="kf-value">Session 2 (Starting Lore)</div>
+              </div>
+              <div class="key-fact">
+                <div class="kf-label">Last Referenced</div>
+                <div class="kf-value">Session 31</div>
+              </div>
+              <div class="key-fact">
+                <div class="kf-label">Evidence Sources</div>
+                <div class="kf-value gold">8 sources</div>
+              </div>
+            </div>
+
+            <!-- Quick actions -->
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--gold-faint);display:flex;flex-direction:column;gap:7px;">
+              <button style="width:100%;padding:8px;background:rgba(230,184,0,.08);border:1px solid rgba(230,184,0,.2);border-radius:6px;color:var(--gold);font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s;" onmouseover="this.style.background='rgba(230,184,0,.16)'" onmouseout="this.style.background='rgba(230,184,0,.08)'">
+                <i class="fa-solid fa-pen-to-square" style="margin-right:6px;font-size:11px;"></i>Edit Entry
+              </button>
+              <button style="width:100%;padding:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:6px;color:var(--text-secondary);font-size:12px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.06)'" onmouseout="this.style.background='rgba(255,255,255,.03)'">
+                <i class="fa-solid fa-link" style="margin-right:6px;font-size:11px;"></i>Link Evidence
+              </button>
+              <button style="width:100%;padding:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:6px;color:var(--text-secondary);font-size:12px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:background .15s;" onmouseover="this.style.background='rgba(255,255,255,.06)'" onmouseout="this.style.background='rgba(255,255,255,.03)'">
+                <i class="fa-solid fa-share-nodes" style="margin-right:6px;font-size:11px;"></i>Export Lore
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- end .lore-layout -->
+    </div><!-- end .content-scroll -->
+  </main>
+
+</div><!-- end .app-body -->
+
+<script>
+  // Tree expand/collapse
+  function toggleTree(headerEl) {
+    const toggle = headerEl.querySelector('.tree-toggle');
+    const children = headerEl.nextElementSibling;
+    if (!children) return;
+    const isOpen = !children.classList.contains('collapsed');
+    if (isOpen) {
+      children.classList.add('collapsed');
+      toggle.classList.remove('open');
+    } else {
+      children.classList.remove('collapsed');
+      toggle.classList.add('open');
+    }
+  }
+
+  // Evidence expand/collapse
+  function toggleEvidence(btnEl) {
+    const list = document.getElementById('evidence-list');
+    const chevron = document.getElementById('ev-chevron');
+    const isOpen = !list.classList.contains('collapsed');
+    if (isOpen) {
+      list.classList.add('collapsed');
+      chevron.style.transform = 'rotate(180deg)';
+    } else {
+      list.classList.remove('collapsed');
+      chevron.style.transform = 'rotate(0deg)';
+    }
+  }
+
+  // Related entity hover glow is handled via CSS .related-card:hover
+
+  // Sidebar leaf click
+  document.querySelectorAll('.tree-leaf').forEach(leaf => {
+    leaf.addEventListener('click', function() {
+      document.querySelectorAll('.tree-leaf').forEach(l => l.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

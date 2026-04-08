@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DndMaster — Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: { colors: {
+      parchment: '#f5e6c8',
+      gold: { 50: '#fff9e6', 100: '#fff0b3', 200: '#ffe680', 300: '#ffd94d', 400: '#ffcc1a', 500: '#e6b800', 600: '#b38f00', 700: '#806600', 800: '#4d3d00', 900: '#1a1400' },
+      ember: { 400: '#f97316', 500: '#ea580c', 600: '#c2410c' },
+      dragon: { 800: '#1a1020', 850: '#150d1a', 900: '#0f0a14', 950: '#0a0710' },
+    }, fontFamily: { display: ['Cinzel', 'serif'], body: ['Inter', 'sans-serif'] } } }
+  }
+</script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #e6b800;
+    --gold-light: #ffcc1a;
+    --gold-dim: #806600;
+    --gold-mid: #b38f00;
+    --sidebar-w: 260px;
+    --header-h: 60px;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #0f0a14;
+    color: #e5e5e5;
+    min-width: 1200px;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Animations */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 6px rgba(230,184,0,.3); }
+    50%      { box-shadow: 0 0 16px rgba(230,184,0,.6); }
+  }
+  @keyframes subtlePulse {
+    0%, 100% { opacity: .85; }
+    50%      { opacity: 1; }
+  }
+  @keyframes timelineGrow {
+    from { height: 0; opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: .4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .fade-in     { animation: fadeIn .6s ease both; }
+  .fade-in-up  { animation: fadeInUp .5s ease both; }
+  .delay-1     { animation-delay: .1s; }
+  .delay-2     { animation-delay: .2s; }
+  .delay-3     { animation-delay: .3s; }
+  .delay-4     { animation-delay: .4s; }
+  .delay-5     { animation-delay: .5s; }
+  .delay-6     { animation-delay: .6s; }
+  .delay-7     { animation-delay: .7s; }
+  .delay-8     { animation-delay: .8s; }
+  .delay-9     { animation-delay: .9s; }
+  .delay-10    { animation-delay: 1.0s; }
+  .delay-11    { animation-delay: 1.1s; }
+  .delay-12    { animation-delay: 1.2s; }
+
+  /* Header */
+  header {
+    height: var(--header-h);
+    background: linear-gradient(90deg, #0a0710, #0f0a14 40%, #150d1a);
+    border-bottom: 1px solid var(--gold-dim);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    position: relative;
+    z-index: 100;
+    flex-shrink: 0;
+  }
+  .brand {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), #b38f00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: #6b7280;
+    margin-left: 4px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .header-divider {
+    width: 1px; height: 32px;
+    background: var(--gold-dim);
+    margin: 0 20px;
+  }
+  .campaign-name {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    color: #9ca3af;
+    letter-spacing: .5px;
+  }
+  .campaign-name span { color: var(--gold); }
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* Domain nav */
+  .domain-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 24px;
+  }
+  .domain-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #6b7280;
+    cursor: pointer;
+    transition: all .2s;
+    text-decoration: none;
+  }
+  .domain-nav-item:hover { color: #9ca3af; background: rgba(255,255,255,.04); }
+  .domain-nav-item.active {
+    color: var(--gold-light);
+    background: rgba(230,184,0,.12);
+    border: 1px solid rgba(230,184,0,.2);
+  }
+
+  /* Layout */
+  .app-body {
+    display: flex;
+    height: calc(100vh - var(--header-h));
+    overflow: hidden;
+  }
+
+  /* Left sidebar (domain nav) */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: linear-gradient(180deg, #0a0710, #0f0a14);
+    border-right: 1px solid rgba(230,184,0,.15);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    padding: 16px 18px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-mid);
+    font-weight: 600;
+  }
+  .domain-list { list-style: none; padding: 0 8px; }
+  .domain-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #9ca3af;
+    transition: all .2s;
+    margin-bottom: 2px;
+  }
+  .domain-item:hover { background: rgba(230,184,0,.08); color: #e5e5e5; }
+  .domain-item.active {
+    background: linear-gradient(90deg, rgba(230,184,0,.15), rgba(230,184,0,.05));
+    color: var(--gold-light);
+    border-left: 3px solid var(--gold);
+  }
+  .domain-item.locked { opacity: .35; cursor: not-allowed; }
+  .domain-icon { font-size: 15px; width: 22px; text-align: center; color: inherit; }
+  .domain-label { font-weight: 500; }
+
+  .party-section {
+    margin-top: auto;
+    border-top: 1px solid rgba(230,184,0,.12);
+    padding: 12px 14px;
+  }
+  .party-section-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-mid);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .party-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .party-member {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .party-member:hover { background: rgba(255,255,255,.05); }
+  .party-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid rgba(230,184,0,.2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #150d1a;
+    color: #4b5563;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .party-info { line-height: 1.3; }
+  .party-char { font-size: 12px; font-weight: 600; color: #e5e5e5; }
+  .party-player { font-size: 10px; color: #4b5563; }
+
+  /* Main content area */
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  /* Controls bar */
+  .controls-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(230,184,0,.08);
+    background: rgba(10,7,16,.6);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .filter-group { display: flex; align-items: center; gap: 4px; }
+  .filter-btn {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid rgba(230,184,0,.15);
+    background: transparent;
+    color: #6b7280;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { color: #9ca3af; border-color: rgba(230,184,0,.3); background: rgba(230,184,0,.05); }
+  .filter-btn.active {
+    background: rgba(230,184,0,.15);
+    border-color: rgba(230,184,0,.4);
+    color: var(--gold-light);
+  }
+  .controls-sep {
+    width: 1px; height: 24px;
+    background: rgba(230,184,0,.12);
+  }
+  .session-range {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .session-range select {
+    background: rgba(26,16,32,.9);
+    border: 1px solid rgba(230,184,0,.2);
+    color: #9ca3af;
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    outline: none;
+  }
+  .session-range select:focus { border-color: var(--gold-dim); }
+  .view-toggle { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+  .view-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #6b7280;
+    transition: all .2s;
+  }
+  .view-btn.active {
+    background: rgba(230,184,0,.12);
+    border-color: rgba(230,184,0,.25);
+    color: var(--gold-light);
+  }
+  .view-btn:hover:not(.active) { color: #9ca3af; }
+
+  /* Content panels */
+  .content-area {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Timeline panel */
+  .timeline-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .timeline-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 24px 16px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(230,184,0,.2) transparent;
+  }
+  .timeline-scroll::-webkit-scrollbar { width: 4px; }
+  .timeline-scroll::-webkit-scrollbar-track { background: transparent; }
+  .timeline-scroll::-webkit-scrollbar-thumb { background: rgba(230,184,0,.2); border-radius: 2px; }
+
+  /* Travel log at bottom */
+  .travel-log {
+    flex-shrink: 0;
+    border-top: 1px solid rgba(230,184,0,.1);
+    background: rgba(10,7,16,.8);
+    padding: 12px 24px;
+  }
+  .travel-log-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-mid);
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .travel-path {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .travel-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .travel-node-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold-dim);
+    border: 2px solid var(--gold);
+    margin-bottom: 4px;
+  }
+  .travel-node-dot.current { background: var(--gold); animation: pulseGlow 2s infinite; }
+  .travel-node-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: #9ca3af;
+    white-space: nowrap;
+  }
+  .travel-node-session {
+    font-size: 10px;
+    color: #4b5563;
+    white-space: nowrap;
+  }
+  .travel-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 4px;
+    margin-bottom: 28px;
+  }
+  .travel-line {
+    height: 2px;
+    width: 60px;
+    background: linear-gradient(90deg, rgba(230,184,0,.3), rgba(230,184,0,.6), rgba(230,184,0,.3));
+  }
+  .travel-arrow {
+    font-size: 10px;
+    color: var(--gold-dim);
+    margin: 0 4px;
+  }
+
+  /* Inquiry bar */
+  .inquiry-bar {
+    flex-shrink: 0;
+    border-top: 1px solid rgba(230,184,0,.08);
+    padding: 10px 20px;
+    background: rgba(10,7,16,.6);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .inquiry-input {
+    flex: 1;
+    background: rgba(26,16,32,.8);
+    border: 1px solid rgba(230,184,0,.15);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: #e5e5e5;
+    outline: none;
+    transition: border-color .2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .inquiry-input::placeholder { color: #4b5563; }
+  .inquiry-input:focus { border-color: rgba(230,184,0,.35); }
+  .inquiry-send {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    border: none;
+    color: #0a0710;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity .2s;
+  }
+  .inquiry-send:hover { opacity: .85; }
+
+  /* Inquiry response */
+  .inquiry-response {
+    display: none;
+    padding: 10px 20px;
+    background: rgba(10,7,16,.4);
+    border-top: 1px solid rgba(230,184,0,.06);
+    flex-shrink: 0;
+  }
+  .inquiry-response.visible { display: block; }
+  .inquiry-response-inner {
+    background: linear-gradient(145deg, rgba(26,16,32,.9), rgba(15,10,20,.95));
+    border: 1px solid rgba(230,184,0,.12);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #9ca3af;
+    line-height: 1.65;
+    max-height: 120px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(230,184,0,.15) transparent;
+  }
+  .inquiry-response-inner cite {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(230,184,0,.1);
+    border: 1px solid rgba(230,184,0,.2);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: var(--gold-light);
+    font-style: normal;
+    font-weight: 500;
+    margin: 0 2px;
+  }
+
+  /* Right sidebar — session summaries */
+  .session-sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    border-left: 1px solid rgba(230,184,0,.12);
+    background: linear-gradient(180deg, #0a0710, #0f0a14);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: width .3s ease;
+  }
+  .session-sidebar.collapsed { width: 0; }
+  .session-sidebar-inner {
+    width: 260px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+  .session-sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 14px 10px;
+    border-bottom: 1px solid rgba(230,184,0,.08);
+    flex-shrink: 0;
+  }
+  .session-sidebar-title {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--gold-light);
+    letter-spacing: .5px;
+  }
+  .sidebar-toggle-btn {
+    width: 24px; height: 24px;
+    border-radius: 4px;
+    background: rgba(230,184,0,.08);
+    border: 1px solid rgba(230,184,0,.15);
+    color: #6b7280;
+    font-size: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s;
+  }
+  .sidebar-toggle-btn:hover { color: var(--gold-light); border-color: rgba(230,184,0,.3); }
+  .session-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(230,184,0,.15) transparent;
+  }
+  .session-summary-card {
+    border-radius: 8px;
+    border: 1px solid rgba(230,184,0,.08);
+    background: rgba(26,16,32,.5);
+    margin-bottom: 6px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+  .session-summary-card:hover { border-color: rgba(230,184,0,.18); }
+  .session-summary-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .session-badge-sm {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0a0710;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-family: 'Cinzel', serif;
+  }
+  .session-summary-text {
+    flex: 1;
+    margin-left: 8px;
+    font-size: 12px;
+    color: #9ca3af;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .session-expand-icon {
+    font-size: 10px;
+    color: #4b5563;
+    transition: transform .2s;
+    flex-shrink: 0;
+    margin-left: 4px;
+  }
+  .session-summary-card.expanded .session-expand-icon { transform: rotate(180deg); }
+  .session-summary-body {
+    display: none;
+    padding: 0 10px 10px;
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.6;
+    border-top: 1px solid rgba(230,184,0,.06);
+    padding-top: 8px;
+  }
+  .session-summary-card.expanded .session-summary-body { display: block; }
+
+  /* Timeline */
+  .timeline-container {
+    position: relative;
+    padding-left: 40px;
+  }
+  .timeline-line {
+    position: absolute;
+    left: 16px;
+    top: 8px;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, var(--gold) 0%, rgba(230,184,0,.3) 60%, transparent 100%);
+  }
+
+  /* Session group */
+  .session-group {
+    margin-bottom: 32px;
+  }
+  .session-group-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .session-group-dot {
+    position: absolute;
+    left: -32px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 3px solid #0f0a14;
+    box-shadow: 0 0 10px rgba(230,184,0,.5);
+    flex-shrink: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .session-group-label {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(230,184,0,.08);
+    border: 1px solid rgba(230,184,0,.25);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: .5px;
+  }
+  .session-group-days {
+    font-size: 12px;
+    color: #4b5563;
+  }
+
+  /* Event card */
+  .event-card {
+    position: relative;
+    margin-bottom: 12px;
+    margin-left: 0;
+  }
+  .event-connector {
+    position: absolute;
+    left: -24px;
+    top: 18px;
+    width: 24px;
+    height: 2px;
+    background: rgba(230,184,0,.25);
+  }
+  .event-connector::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: rgba(230,184,0,.5);
+    border: 2px solid rgba(230,184,0,.3);
+  }
+  .event-inner {
+    background: linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    border: 1px solid rgba(230,184,0,.12);
+    border-radius: 10px;
+    padding: 12px 14px;
+    transition: border-color .2s, box-shadow .2s;
+    cursor: pointer;
+  }
+  .event-inner:hover {
+    border-color: rgba(230,184,0,.25);
+    box-shadow: 0 2px 12px rgba(230,184,0,.08);
+  }
+  .event-inner.story-event {
+    border-color: rgba(230,184,0,.3);
+    background: linear-gradient(145deg, rgba(36,24,8,0.95), rgba(26,16,8,0.95));
+    box-shadow: 0 0 16px rgba(230,184,0,.1);
+  }
+  .event-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .event-type-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .event-type-icon.travel    { background: rgba(59,130,246,.15); color: #60a5fa; }
+  .event-type-icon.combat    { background: rgba(239,68,68,.15);  color: #f87171; }
+  .event-type-icon.social    { background: rgba(34,197,94,.15);  color: #4ade80; }
+  .event-type-icon.discovery { background: rgba(168,85,247,.15); color: #c084fc; }
+  .event-type-icon.story     { background: rgba(230,184,0,.15);  color: var(--gold-light); }
+  .event-meta {
+    flex: 1;
+    min-width: 0;
+  }
+  .event-time {
+    font-size: 10px;
+    color: #4b5563;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 2px;
+  }
+  .event-title {
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #e5e5e5;
+    line-height: 1.3;
+  }
+  .event-inner.story-event .event-title { color: var(--gold-light); }
+  .event-badge {
+    flex-shrink: 0;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .event-badge.travel    { background: rgba(59,130,246,.15);  color: #60a5fa;  border: 1px solid rgba(59,130,246,.25); }
+  .event-badge.combat    { background: rgba(239,68,68,.15);   color: #f87171;  border: 1px solid rgba(239,68,68,.25); }
+  .event-badge.social    { background: rgba(34,197,94,.15);   color: #4ade80;  border: 1px solid rgba(34,197,94,.25); }
+  .event-badge.discovery { background: rgba(168,85,247,.15);  color: #c084fc;  border: 1px solid rgba(168,85,247,.25); }
+  .event-badge.story     { background: rgba(230,184,0,.15);   color: var(--gold-light); border: 1px solid rgba(230,184,0,.3); }
+  .event-desc {
+    font-size: 13px;
+    color: #9ca3af;
+    line-height: 1.55;
+    margin-bottom: 8px;
+    display: none;
+  }
+  .event-card.expanded .event-desc { display: block; }
+  .event-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .event-entities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .entity-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.08);
+    color: #6b7280;
+    transition: all .2s;
+    cursor: pointer;
+  }
+  .entity-tag:hover { color: var(--gold-light); border-color: rgba(230,184,0,.2); background: rgba(230,184,0,.05); }
+  .event-expand-hint {
+    font-size: 10px;
+    color: #374151;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    transition: color .2s;
+  }
+  .event-inner:hover .event-expand-hint { color: #6b7280; }
+  .event-card.expanded .event-expand-hint { color: #4b5563; }
+
+  /* Filtered out */
+  .event-card.filtered-out { display: none !important; }
+  .session-group.filtered-out { display: none !important; }
+
+  /* Notif */
+  .notif-badge {
+    position: relative;
+    font-size: 18px;
+    cursor: pointer;
+    color: #9ca3af;
+    transition: color .2s;
+  }
+  .notif-badge:hover { color: var(--gold-light); }
+  .notif-badge .dot {
+    position: absolute;
+    top: -2px; right: -4px;
+    width: 8px; height: 8px;
+    background: #d44;
+    border-radius: 50%;
+    animation: subtlePulse 2s infinite;
+  }
+  .user-avatar-placeholder {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-dim);
+    background: #150d1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--gold-dim);
+    font-size: 14px;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .user-avatar-placeholder:hover { border-color: var(--gold-light); }
+
+  /* Sidebar open button */
+  .sidebar-open-btn {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 48px;
+    background: rgba(26,16,32,.9);
+    border: 1px solid rgba(230,184,0,.15);
+    border-right: none;
+    border-radius: 6px 0 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #4b5563;
+    font-size: 10px;
+    transition: all .2s;
+    z-index: 50;
+  }
+  .sidebar-open-btn:hover { color: var(--gold-light); background: rgba(36,24,8,.9); }
+  .sidebar-open-btn.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="fade-in">
+  <div class="brand">DndMaster</div>
+  <div class="brand-sub">alpha</div>
+  <div class="header-divider"></div>
+  <div class="campaign-name">Legends of <span>Faltrad</span></div>
+  <nav class="domain-nav">
+    <a class="domain-nav-item" href="index.html"><i class="fa-solid fa-scroll"></i> Recap</a>
+    <a class="domain-nav-item" href="locations.html"><i class="fa-solid fa-map"></i> Locations</a>
+    <a class="domain-nav-item active" href="timeline.html"><i class="fa-solid fa-hourglass-half"></i> Timeline</a>
+    <a class="domain-nav-item locked" href="#"><i class="fa-solid fa-users"></i> Characters</a>
+    <a class="domain-nav-item locked" href="#"><i class="fa-solid fa-dragon"></i> Bestiary</a>
+  </nav>
+  <div class="header-right">
+    <div class="notif-badge"><i class="fa-regular fa-bell"></i><span class="dot"></span></div>
+    <div class="user-avatar-placeholder"><i class="fa-solid fa-user"></i></div>
+  </div>
+</header>
+
+<!-- APP BODY -->
+<div class="app-body">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar fade-in">
+    <div class="sidebar-title">Domains</div>
+    <ul class="domain-list">
+      <li class="domain-item"><span class="domain-icon"><i class="fa-solid fa-scroll"></i></span><span class="domain-label">Session Recap</span></li>
+      <li class="domain-item"><span class="domain-icon"><i class="fa-solid fa-map-location-dot"></i></span><span class="domain-label">Locations</span></li>
+      <li class="domain-item active"><span class="domain-icon"><i class="fa-solid fa-hourglass-half"></i></span><span class="domain-label">Timeline</span></li>
+      <li class="domain-item locked"><span class="domain-icon"><i class="fa-solid fa-users"></i></span><span class="domain-label">Characters</span></li>
+      <li class="domain-item locked"><span class="domain-icon"><i class="fa-solid fa-dragon"></i></span><span class="domain-label">Bestiary</span></li>
+      <li class="domain-item locked"><span class="domain-icon"><i class="fa-solid fa-book-open"></i></span><span class="domain-label">Lore</span></li>
+      <li class="domain-item locked"><span class="domain-icon"><i class="fa-solid fa-sack-dollar"></i></span><span class="domain-label">Inventory</span></li>
+      <li class="domain-item locked"><span class="domain-icon"><i class="fa-solid fa-flag"></i></span><span class="domain-label">Factions</span></li>
+    </ul>
+    <div class="party-section">
+      <div class="party-section-title">Party</div>
+      <div class="party-grid">
+        <div class="party-member">
+          <div class="party-avatar">M</div>
+          <div class="party-info">
+            <div class="party-char">Malvictus</div>
+            <div class="party-player">Fighter</div>
+          </div>
+        </div>
+        <div class="party-member">
+          <div class="party-avatar">E</div>
+          <div class="party-info">
+            <div class="party-char">Ergie</div>
+            <div class="party-player">Rogue</div>
+          </div>
+        </div>
+        <div class="party-member">
+          <div class="party-avatar">G</div>
+          <div class="party-info">
+            <div class="party-char">Glastomyr</div>
+            <div class="party-player">Cleric</div>
+          </div>
+        </div>
+        <div class="party-member">
+          <div class="party-avatar">T</div>
+          <div class="party-info">
+            <div class="party-char">Trixie</div>
+            <div class="party-player">Wizard</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content fade-in delay-1">
+
+    <!-- CONTROLS BAR -->
+    <div class="controls-bar">
+      <div class="filter-group" id="filterGroup">
+        <button class="filter-btn active" data-filter="all">All Events</button>
+        <button class="filter-btn" data-filter="story">Story Events</button>
+        <button class="filter-btn" data-filter="travel">Travel</button>
+        <button class="filter-btn" data-filter="combat">Combat</button>
+        <button class="filter-btn" data-filter="social">Social</button>
+        <button class="filter-btn" data-filter="discovery">Discovery</button>
+      </div>
+      <div class="controls-sep"></div>
+      <div class="session-range">
+        <span>Sessions</span>
+        <select id="sessionFrom">
+          <option value="26">S26</option>
+          <option value="27">S27</option>
+          <option value="28">S28</option>
+          <option value="29">S29</option>
+          <option value="30">S30</option>
+          <option value="31">S31</option>
+          <option value="32">S32</option>
+          <option value="33">S33</option>
+        </select>
+        <span>—</span>
+        <select id="sessionTo">
+          <option value="26">S26</option>
+          <option value="27">S27</option>
+          <option value="28">S28</option>
+          <option value="29">S29</option>
+          <option value="30">S30</option>
+          <option value="31">S31</option>
+          <option value="32">S32</option>
+          <option value="33" selected>S33</option>
+        </select>
+      </div>
+      <div class="view-toggle">
+        <button class="view-btn active" id="viewTimeline"><i class="fa-solid fa-list-ul"></i> Timeline View</button>
+        <button class="view-btn" id="viewCalendar"><i class="fa-regular fa-calendar"></i> Calendar View</button>
+      </div>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content-area">
+
+      <!-- TIMELINE PANEL -->
+      <div class="timeline-panel">
+        <div class="timeline-scroll" id="timelineScroll">
+          <div class="timeline-container">
+            <div class="timeline-line"></div>
+
+            <!-- SESSION 26 -->
+            <div class="session-group fade-in-up delay-1" data-session="26">
+              <div class="session-group-header">
+                <div class="session-group-dot"></div>
+                <div class="session-group-label">Session 26</div>
+                <div class="session-group-days">Day 142</div>
+              </div>
+
+              <div class="event-card" data-type="travel">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon travel"><i class="fa-solid fa-person-walking"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-regular fa-sun"></i> Morning &mdash; Day 142</div>
+                      <div class="event-title">Departure from Grimwatch Keep</div>
+                    </div>
+                    <div class="event-badge travel">Travel</div>
+                  </div>
+                  <div class="event-desc">The party sets out from Grimwatch Keep after resupplying. Malvictus purchases a new shield from the dwarven smiths.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Grimwatch Keep</span>
+                      <span class="entity-tag">Malvictus</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="event-card" data-type="combat">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon combat"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-solid fa-cloud-sun"></i> Afternoon &mdash; Day 142</div>
+                      <div class="event-title">Ambush on the Trade Road</div>
+                    </div>
+                    <div class="event-badge combat">Combat</div>
+                  </div>
+                  <div class="event-desc">A group of Pale Covenant agents ambushes the party on the road to Proloquad. The party captures one alive.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Pale Covenant</span>
+                      <span class="entity-tag">Trade Road</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="event-card" data-type="social">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon social"><i class="fa-regular fa-comments"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-solid fa-moon"></i> Evening &mdash; Day 142</div>
+                      <div class="event-title">Interrogation of the Covenant Agent</div>
+                    </div>
+                    <div class="event-badge social">Social</div>
+                  </div>
+                  <div class="event-desc">Ergie and Glastomyr interrogate the captured agent, learning that the Pale Covenant is searching for an artifact matching the description of the Red Circlet.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Ergie</span>
+                      <span class="entity-tag">Glastomyr</span>
+                      <span class="entity-tag">Pale Covenant</span>
+                      <span class="entity-tag">Red Circlet</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SESSION 27 -->
+            <div class="session-group fade-in-up delay-2" data-session="27">
+              <div class="session-group-header">
+                <div class="session-group-dot"></div>
+                <div class="session-group-label">Session 27</div>
+                <div class="session-group-days">Days 143 &ndash; 144</div>
+              </div>
+
+              <div class="event-card" data-type="travel">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon travel"><i class="fa-solid fa-person-walking"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-regular fa-sun"></i> Day 143</div>
+                      <div class="event-title">Arrival in the Proloquad Region</div>
+                    </div>
+                    <div class="event-badge travel">Travel</div>
+                  </div>
+                  <div class="event-desc">The party enters the Proloquad, noting increased merchant traffic and Watcher patrols.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Proloquad</span>
+                      <span class="entity-tag">Watchers</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="event-card" data-type="discovery">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon discovery"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-regular fa-sun"></i> Morning &mdash; Day 144</div>
+                      <div class="event-title">Discovery at the Crossroads Shrine</div>
+                    </div>
+                    <div class="event-badge discovery">Discovery</div>
+                  </div>
+                  <div class="event-desc">Trixie discovers ancient markings at a roadside shrine that match symbols found on the Red Circlet sketches.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Trixie</span>
+                      <span class="entity-tag">Red Circlet</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SESSION 28 -->
+            <div class="session-group fade-in-up delay-3" data-session="28">
+              <div class="session-group-header">
+                <div class="session-group-dot"></div>
+                <div class="session-group-label">Session 28</div>
+                <div class="session-group-days">Day 145</div>
+              </div>
+
+              <div class="event-card" data-type="travel">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon travel"><i class="fa-solid fa-person-walking"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-regular fa-sun"></i> Morning &mdash; Day 145</div>
+                      <div class="event-title">Arrival in Carnegie Mellon</div>
+                    </div>
+                    <div class="event-badge travel">Travel</div>
+                  </div>
+                  <div class="event-desc">The party arrives at Carnegie Mellon. The city is bustling but tensions are high due to recent magical disturbances.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Carnegie Mellon</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="event-card" data-type="story">
+                <div class="event-connector"></div>
+                <div class="event-inner story-event" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon story"><i class="fa-solid fa-star"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-solid fa-bolt"></i> Afternoon &mdash; Day 145</div>
+                      <div class="event-title">The Tower of Azul Rises</div>
+                    </div>
+                    <div class="event-badge story">Story Event</div>
+                  </div>
+                  <div class="event-desc">Through a series of events triggered by the Red Circlet fragment, a tower materializes in the center of Carnegie Mellon. The party is directly responsible.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Tower of Azul</span>
+                      <span class="entity-tag">Carnegie Mellon</span>
+                      <span class="entity-tag">Red Circlet</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="event-card" data-type="social">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon social"><i class="fa-regular fa-comments"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-solid fa-moon"></i> Evening &mdash; Day 145</div>
+                      <div class="event-title">Confrontation with Mayor Isabelle</div>
+                    </div>
+                    <div class="event-badge social">Social</div>
+                  </div>
+                  <div class="event-desc">Mayor Isabelle demands the party explain the tower's appearance. She threatens to have them arrested unless they resolve the situation.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Mayor Isabelle</span>
+                      <span class="entity-tag">Carnegie Mellon</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SESSIONS 29-30 -->
+            <div class="session-group fade-in-up delay-4" data-session="29 30">
+              <div class="session-group-header">
+                <div class="session-group-dot"></div>
+                <div class="session-group-label">Sessions 29–30</div>
+                <div class="session-group-days">Days 146 &ndash; 150</div>
+              </div>
+
+              <div class="event-card" data-type="discovery">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon discovery"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-regular fa-sun"></i> Day 146</div>
+                      <div class="event-title">Investigating the Tower Interior</div>
+                    </div>
+                    <div class="event-badge discovery">Discovery</div>
+                  </div>
+                  <div class="event-desc">The party enters the Tower of Azul. They discover it is larger inside than outside and contains ancient texts referencing the Grand War.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Tower of Azul</span>
+                      <span class="entity-tag">Grand War</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="event-card" data-type="combat">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon combat"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-solid fa-cloud-sun"></i> Day 148</div>
+                      <div class="event-title">Tower Guardian Battle</div>
+                    </div>
+                    <div class="event-badge combat">Combat</div>
+                  </div>
+                  <div class="event-desc">A construct guardian activates on the tower's third level. Difficult fight — Glastomyr is knocked unconscious.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Tower of Azul</span>
+                      <span class="entity-tag">Glastomyr</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="event-card" data-type="story">
+                <div class="event-connector"></div>
+                <div class="event-inner story-event" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon story"><i class="fa-solid fa-star"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-solid fa-sun"></i> Day 150</div>
+                      <div class="event-title">The Vision</div>
+                    </div>
+                    <div class="event-badge story">Story Event</div>
+                  </div>
+                  <div class="event-desc">Trixie touches a crystalline orb on the tower's apex and receives a vision of the Grand War's final battle, revealing that the Red Circlet was used to imprison an entity of immense power.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Trixie</span>
+                      <span class="entity-tag">Red Circlet</span>
+                      <span class="entity-tag">Grand War</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SESSIONS 31-33 -->
+            <div class="session-group fade-in-up delay-5" data-session="31 32 33">
+              <div class="session-group-header">
+                <div class="session-group-dot"></div>
+                <div class="session-group-label">Sessions 31–33</div>
+                <div class="session-group-days">Days 151 &ndash; 158</div>
+              </div>
+
+              <div class="event-card" data-type="social">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon social"><i class="fa-regular fa-comments"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-regular fa-sun"></i> Day 152</div>
+                      <div class="event-title">Alliance with Mayor Isabelle</div>
+                    </div>
+                    <div class="event-badge social">Social</div>
+                  </div>
+                  <div class="event-desc">After tense negotiation, Mayor Isabelle agrees to an uneasy alliance — the party can continue investigating the tower if they contain the magical disturbances.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Mayor Isabelle</span>
+                      <span class="entity-tag">Tower of Azul</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="event-card" data-type="discovery">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon discovery"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-regular fa-sun"></i> Day 155</div>
+                      <div class="event-title">Sunken Library Lead</div>
+                    </div>
+                    <div class="event-badge discovery">Discovery</div>
+                  </div>
+                  <div class="event-desc">Research in the tower archives reveals that the Red Circlet's prison key may be hidden in the Sunken Library beneath Grimwatch Keep.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Sunken Library</span>
+                      <span class="entity-tag">Grimwatch Keep</span>
+                      <span class="entity-tag">Red Circlet</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="event-card" data-type="combat">
+                <div class="event-connector"></div>
+                <div class="event-inner" onclick="toggleEvent(this.parentElement)">
+                  <div class="event-header">
+                    <div class="event-type-icon combat"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="event-meta">
+                      <div class="event-time"><i class="fa-solid fa-fire"></i> Day 158</div>
+                      <div class="event-title">Pale Covenant Assault on Carnegie Mellon</div>
+                    </div>
+                    <div class="event-badge combat">Combat</div>
+                  </div>
+                  <div class="event-desc">The Pale Covenant launches an attack on Carnegie Mellon, attempting to seize the Tower of Azul. The party defends alongside city guards.</div>
+                  <div class="event-footer">
+                    <div class="event-entities">
+                      <span class="entity-tag">Pale Covenant</span>
+                      <span class="entity-tag">Carnegie Mellon</span>
+                      <span class="entity-tag">Tower of Azul</span>
+                    </div>
+                    <div class="event-expand-hint"><i class="fa-solid fa-chevron-down"></i> Details</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- end timeline-container -->
+        </div><!-- end timeline-scroll -->
+
+        <!-- TRAVEL LOG -->
+        <div class="travel-log">
+          <div class="travel-log-title"><i class="fa-solid fa-route"></i> &nbsp;Party Travel Log</div>
+          <div class="travel-path">
+            <div class="travel-node">
+              <div class="travel-node-dot"></div>
+              <div class="travel-node-name">Grimwatch Keep</div>
+              <div class="travel-node-session">S26</div>
+            </div>
+            <div class="travel-connector">
+              <div class="travel-line"></div>
+            </div>
+            <div class="travel-node">
+              <div class="travel-node-dot"></div>
+              <div class="travel-node-name">Trade Road</div>
+              <div class="travel-node-session">S26</div>
+            </div>
+            <div class="travel-connector">
+              <div class="travel-line"></div>
+            </div>
+            <div class="travel-node">
+              <div class="travel-node-dot"></div>
+              <div class="travel-node-name">Proloquad</div>
+              <div class="travel-node-session">S27</div>
+            </div>
+            <div class="travel-connector">
+              <div class="travel-line"></div>
+            </div>
+            <div class="travel-node">
+              <div class="travel-node-dot current"></div>
+              <div class="travel-node-name" style="color: var(--gold-light);">Carnegie Mellon</div>
+              <div class="travel-node-session">S28 &ndash; S33</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INQUIRY BAR -->
+        <div id="inquiryResponse" class="inquiry-response visible">
+          <div class="inquiry-response-inner">
+            <strong style="color: var(--gold-light); font-size: 12px;">
+              <i class="fa-solid fa-wand-sparkles" style="margin-right: 4px;"></i>Timeline Answer
+            </strong>
+            <span style="font-size: 10px; color: #4b5563; margin-left: 6px;">Sessions 28–33 &bull; Days 145–158</span>
+            <div style="margin-top: 6px;">
+              Upon arriving in Carnegie Mellon <cite>S28 / Day 145</cite>, the Red Circlet fragment triggered the appearance of the Tower of Azul in the city center. Mayor Isabelle threatened the party with arrest. Over the next several days <cite>S29–30 / Days 146–150</cite>, the party explored the tower, battled a construct guardian, and Trixie received a vision linking the Red Circlet to a Grand War prisoner. After tense diplomacy <cite>S31 / Day 152</cite>, the party secured an alliance with Mayor Isabelle. Tower research then revealed the Sunken Library lead <cite>S32 / Day 155</cite>. The Pale Covenant finally struck, assaulting Carnegie Mellon to seize the tower <cite>S33 / Day 158</cite> — the party repelled the attack alongside city guards.
+            </div>
+          </div>
+        </div>
+
+        <div class="inquiry-bar">
+          <i class="fa-solid fa-wand-sparkles" style="color: var(--gold-dim); font-size: 14px; flex-shrink: 0;"></i>
+          <input class="inquiry-input" type="text" id="inquiryInput"
+            value="What happened between the party arriving in Carnegie Mellon and the Pale Covenant attack?"
+            placeholder="Ask about the timeline...">
+          <button class="inquiry-send" onclick="handleInquiry()"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+
+      </div><!-- end timeline-panel -->
+
+      <!-- RIGHT SESSION SIDEBAR -->
+      <aside class="session-sidebar" id="sessionSidebar">
+        <div class="session-sidebar-inner">
+          <div class="session-sidebar-header">
+            <div class="session-sidebar-title">Session Summaries</div>
+            <button class="sidebar-toggle-btn" onclick="toggleSessionSidebar()" title="Collapse">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+          <div class="session-list">
+
+            <div class="session-summary-card" onclick="toggleSessionCard(this)">
+              <div class="session-summary-header">
+                <span class="session-badge-sm">S33</span>
+                <span class="session-summary-text">Pale Covenant assault repelled</span>
+                <i class="fa-solid fa-chevron-down session-expand-icon"></i>
+              </div>
+              <div class="session-summary-body">Defended Carnegie Mellon from a full Pale Covenant assault. The party led city guards in protecting the Tower of Azul. Discovered the Sunken Library lead that will send the party back to Grimwatch Keep.</div>
+            </div>
+
+            <div class="session-summary-card" onclick="toggleSessionCard(this)">
+              <div class="session-summary-header">
+                <span class="session-badge-sm">S32</span>
+                <span class="session-summary-text">Sunken Library discovered</span>
+                <i class="fa-solid fa-chevron-down session-expand-icon"></i>
+              </div>
+              <div class="session-summary-body">Continued research within the Tower of Azul. Archives revealed that the prison key for the Red Circlet's bound entity lies in the Sunken Library beneath Grimwatch Keep. Mayor Isabelle relationship stabilizing.</div>
+            </div>
+
+            <div class="session-summary-card" onclick="toggleSessionCard(this)">
+              <div class="session-summary-header">
+                <span class="session-badge-sm">S31</span>
+                <span class="session-summary-text">Alliance with Mayor Isabelle</span>
+                <i class="fa-solid fa-chevron-down session-expand-icon"></i>
+              </div>
+              <div class="session-summary-body">After extended negotiation, Mayor Isabelle agreed to an uneasy alliance. Devrone was spotted near the city outskirts — unclear allegiance. Party can continue tower investigations under watchful eyes.</div>
+            </div>
+
+            <div class="session-summary-card" onclick="toggleSessionCard(this)">
+              <div class="session-summary-header">
+                <span class="session-badge-sm">S30</span>
+                <span class="session-summary-text">Trixie's vision at the apex</span>
+                <i class="fa-solid fa-chevron-down session-expand-icon"></i>
+              </div>
+              <div class="session-summary-body">Tower exploration continues. Trixie touched the crystalline orb and received a vision of the Grand War's climax. The Red Circlet's true purpose — imprisoning a powerful entity — was revealed.</div>
+            </div>
+
+            <div class="session-summary-card" onclick="toggleSessionCard(this)">
+              <div class="session-summary-header">
+                <span class="session-badge-sm">S29</span>
+                <span class="session-summary-text">Tower interior mapped</span>
+                <i class="fa-solid fa-chevron-down session-expand-icon"></i>
+              </div>
+              <div class="session-summary-body">First serious exploration of the Tower of Azul. Discovered extra-dimensional interior with ancient texts. Guardian construct encountered on level three — Glastomyr incapacitated during the fight.</div>
+            </div>
+
+            <div class="session-summary-card" onclick="toggleSessionCard(this)">
+              <div class="session-summary-header">
+                <span class="session-badge-sm">S28</span>
+                <span class="session-summary-text">Tower of Azul appears</span>
+                <i class="fa-solid fa-chevron-down session-expand-icon"></i>
+              </div>
+              <div class="session-summary-body">Party arrived in Carnegie Mellon. The Red Circlet triggered the materialization of the Tower of Azul in the city center. Confronted by Mayor Isabelle and threatened with arrest.</div>
+            </div>
+
+            <div class="session-summary-card" onclick="toggleSessionCard(this)">
+              <div class="session-summary-header">
+                <span class="session-badge-sm">S27</span>
+                <span class="session-summary-text">Crossroads Shrine markings</span>
+                <i class="fa-solid fa-chevron-down session-expand-icon"></i>
+              </div>
+              <div class="session-summary-body">Entered the Proloquad region. Trixie found ancient shrine markings matching Red Circlet symbols — first archaeological confirmation of the artifact's significance in this region.</div>
+            </div>
+
+            <div class="session-summary-card" onclick="toggleSessionCard(this)">
+              <div class="session-summary-header">
+                <span class="session-badge-sm">S26</span>
+                <span class="session-summary-text">Ambush and interrogation</span>
+                <i class="fa-solid fa-chevron-down session-expand-icon"></i>
+              </div>
+              <div class="session-summary-body">Departed Grimwatch Keep. Ambushed by Pale Covenant agents on the Trade Road — captured one alive. Interrogation revealed the Covenant seeks an artifact matching the Red Circlet description.</div>
+            </div>
+
+          </div>
+        </div>
+      </aside>
+
+    </div><!-- end content-area -->
+  </div><!-- end main-content -->
+
+</div><!-- end app-body -->
+
+<!-- Sidebar open button (shown when sidebar collapsed) -->
+<button class="sidebar-open-btn hidden" id="sidebarOpenBtn" onclick="toggleSessionSidebar()" title="Session Summaries">
+  <i class="fa-solid fa-chevron-left"></i>
+</button>
+
+<script>
+  // --- Event card expand/collapse ---
+  function toggleEvent(card) {
+    const wasExpanded = card.classList.contains('expanded');
+    // Collapse all
+    document.querySelectorAll('.event-card.expanded').forEach(c => c.classList.remove('expanded'));
+    if (!wasExpanded) {
+      card.classList.add('expanded');
+    }
+  }
+
+  // --- Session summary cards ---
+  function toggleSessionCard(card) {
+    card.classList.toggle('expanded');
+  }
+
+  // --- Session sidebar toggle ---
+  function toggleSessionSidebar() {
+    const sidebar = document.getElementById('sessionSidebar');
+    const openBtn = document.getElementById('sidebarOpenBtn');
+    const collapsed = sidebar.classList.toggle('collapsed');
+    openBtn.classList.toggle('hidden', !collapsed);
+  }
+
+  // --- Event type filtering ---
+  const filterGroup = document.getElementById('filterGroup');
+  filterGroup.addEventListener('click', (e) => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    applyFilters();
+  });
+
+  // --- Session range filtering ---
+  document.getElementById('sessionFrom').addEventListener('change', applyFilters);
+  document.getElementById('sessionTo').addEventListener('change', applyFilters);
+
+  function applyFilters() {
+    const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+    const fromSession = parseInt(document.getElementById('sessionFrom').value);
+    const toSession = parseInt(document.getElementById('sessionTo').value);
+
+    // Filter event cards
+    document.querySelectorAll('.event-card').forEach(card => {
+      const type = card.dataset.type;
+      const typeMatch = activeFilter === 'all' || type === activeFilter;
+      if (typeMatch) {
+        card.classList.remove('filtered-out');
+      } else {
+        card.classList.add('filtered-out');
+        card.classList.remove('expanded');
+      }
+    });
+
+    // Filter session groups by range
+    document.querySelectorAll('.session-group').forEach(group => {
+      const sessions = (group.dataset.session || '').split(' ').map(Number);
+      const inRange = sessions.some(s => s >= fromSession && s <= toSession);
+      if (!inRange) {
+        group.classList.add('filtered-out');
+      } else {
+        group.classList.remove('filtered-out');
+      }
+    });
+  }
+
+  // --- View toggle (cosmetic) ---
+  document.getElementById('viewTimeline').addEventListener('click', () => {
+    document.getElementById('viewTimeline').classList.add('active');
+    document.getElementById('viewCalendar').classList.remove('active');
+  });
+  document.getElementById('viewCalendar').addEventListener('click', () => {
+    document.getElementById('viewCalendar').classList.add('active');
+    document.getElementById('viewTimeline').classList.remove('active');
+  });
+
+  // --- Inquiry ---
+  function handleInquiry() {
+    const input = document.getElementById('inquiryInput');
+    const response = document.getElementById('inquiryResponse');
+    if (!input.value.trim()) return;
+    response.classList.add('visible');
+    input.blur();
+  }
+  document.getElementById('inquiryInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleInquiry();
+  });
+</script>
+</body>
+</html>

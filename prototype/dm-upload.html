@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DndMaster — Upload & Review</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          'dragon-dark': '#0f0a14',
+          'card-dark': '#1a1020',
+          'card-darker': '#150d1a',
+          gold: '#e6b800',
+          'gold-dim': 'rgba(230,184,0,0.3)',
+          ember: '#f97316',
+          parchment: '#f5e6c8',
+        },
+        fontFamily: {
+          cinzel: ['Cinzel', 'serif'],
+          inter: ['Inter', 'sans-serif'],
+        },
+        keyframes: {
+          spin: { to: { transform: 'rotate(360deg)' } },
+          pulse: { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.5 } },
+          fadeInUp: {
+            from: { opacity: 0, transform: 'translateY(12px)' },
+            to:   { opacity: 1, transform: 'translateY(0)' },
+          },
+          shimmer: {
+            '0%':   { backgroundPosition: '-200% center' },
+            '100%': { backgroundPosition:  '200% center' },
+          },
+        },
+        animation: {
+          spin:       'spin 1s linear infinite',
+          pulse:      'pulse 2s ease-in-out infinite',
+          fadeInUp:   'fadeInUp 0.4s ease both',
+          shimmer:    'shimmer 2s linear infinite',
+        },
+      }
+    }
+  };
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #0f0a14; color: #e8e0f0; }
+
+  .card {
+    background: linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    border: 1px solid rgba(230,184,0,0.12);
+    border-radius: 12px;
+  }
+
+  .card-hover {
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .card-hover:hover {
+    border-color: rgba(230,184,0,0.25);
+    box-shadow: 0 4px 24px rgba(230,184,0,0.06);
+  }
+
+  .gold-text {
+    background: linear-gradient(135deg, #f0cc40, #e6b800, #c49b00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #e6b800, #c49b00);
+    color: #0f0a14;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-gold:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-outline {
+    border: 1px solid rgba(230,184,0,0.3);
+    color: #e6b800;
+    background: transparent;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .btn-outline:hover {
+    background: rgba(230,184,0,0.08);
+    border-color: rgba(230,184,0,0.5);
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+  }
+  .badge-green  { background: rgba(34,197,94,0.15);  color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+  .badge-yellow { background: rgba(234,179,8,0.15);  color: #facc15; border: 1px solid rgba(234,179,8,0.25); }
+  .badge-blue   { background: rgba(99,102,241,0.15); color: #818cf8; border: 1px solid rgba(99,102,241,0.25); }
+  .badge-red    { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+  .badge-gray   { background: rgba(148,163,184,0.1); color: #94a3b8; border: 1px solid rgba(148,163,184,0.2); }
+  .badge-ember  { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.25); }
+
+  .drop-zone {
+    border: 2px dashed rgba(230,184,0,0.35);
+    border-radius: 10px;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: rgba(230,184,0,0.65);
+    background: rgba(230,184,0,0.04);
+  }
+
+  .category-pill {
+    padding: 4px 14px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid rgba(230,184,0,0.2);
+    color: #94a3b8;
+    background: rgba(255,255,255,0.03);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .category-pill:hover { border-color: rgba(230,184,0,0.4); color: #e6b800; }
+  .category-pill.active {
+    background: rgba(230,184,0,0.15);
+    border-color: rgba(230,184,0,0.5);
+    color: #e6b800;
+  }
+
+  .file-row {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 1fr 140px 130px 100px auto auto auto;
+    gap: 10px;
+    align-items: center;
+    transition: border-color 0.2s;
+  }
+  .file-row:hover { border-color: rgba(230,184,0,0.15); }
+
+  select.dm-select {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    color: #e8e0f0;
+    font-size: 12px;
+    padding: 4px 8px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  select.dm-select:focus { border-color: rgba(230,184,0,0.4); }
+
+  input.dm-input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    color: #e8e0f0;
+    font-size: 12px;
+    padding: 4px 8px;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.2s;
+  }
+  input.dm-input:focus { border-color: rgba(230,184,0,0.4); }
+
+  .progress-bar-bg {
+    background: rgba(255,255,255,0.08);
+    border-radius: 9999px;
+    height: 4px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #e6b800, #f0cc40);
+    background-size: 200% auto;
+    animation: shimmer 2s linear infinite;
+  }
+
+  .queue-row {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding: 12px 0;
+    transition: background 0.15s;
+  }
+  .queue-row:last-child { border-bottom: none; }
+
+  .name-row {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 12px 14px;
+    transition: border-color 0.2s;
+  }
+  .name-row:hover { border-color: rgba(230,184,0,0.15); }
+
+  .fact-row {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 14px;
+    transition: border-color 0.2s;
+  }
+  .fact-row:hover { border-color: rgba(230,184,0,0.15); }
+  .fact-row.edit-mode {
+    border-color: rgba(230,184,0,0.3);
+    background: rgba(230,184,0,0.03);
+  }
+
+  .action-btn {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    border: 1px solid transparent;
+  }
+  .action-approve {
+    color: #4ade80;
+    border-color: rgba(34,197,94,0.2);
+    background: rgba(34,197,94,0.08);
+  }
+  .action-approve:hover { background: rgba(34,197,94,0.2); }
+  .action-edit {
+    color: #facc15;
+    border-color: rgba(234,179,8,0.2);
+    background: rgba(234,179,8,0.08);
+  }
+  .action-edit:hover { background: rgba(234,179,8,0.2); }
+  .action-reject {
+    color: #f87171;
+    border-color: rgba(239,68,68,0.2);
+    background: rgba(239,68,68,0.08);
+  }
+  .action-reject:hover { background: rgba(239,68,68,0.2); }
+  .action-link {
+    color: #818cf8;
+    border-color: rgba(99,102,241,0.2);
+    background: rgba(99,102,241,0.08);
+  }
+  .action-link:hover { background: rgba(99,102,241,0.2); }
+
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(230,184,0,0.2);
+    border-top-color: #e6b800;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+  }
+
+  .section-header {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: #e6b800;
+    letter-spacing: 0.5px;
+  }
+
+  .count-badge {
+    background: rgba(230,184,0,0.15);
+    border: 1px solid rgba(230,184,0,0.3);
+    color: #e6b800;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 9999px;
+  }
+
+  .visibility-toggle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.15s;
+  }
+  .visibility-toggle.dm-only { color: #f97316; }
+  .visibility-toggle.party   { color: #94a3b8; }
+
+  .confidence-high   { color: #4ade80; font-size: 11px; }
+  .confidence-medium { color: #facc15; font-size: 11px; }
+
+  textarea.dm-textarea {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(230,184,0,0.3);
+    border-radius: 6px;
+    color: #e8e0f0;
+    font-size: 13px;
+    padding: 8px 10px;
+    outline: none;
+    width: 100%;
+    resize: vertical;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+  }
+  textarea.dm-textarea:focus { border-color: rgba(230,184,0,0.5); }
+
+  .expand-btn {
+    width: 24px; height: 24px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    color: #6b5a80;
+    cursor: pointer;
+    transition: color 0.15s, background 0.15s;
+  }
+  .expand-btn:hover { color: #e6b800; background: rgba(230,184,0,0.08); }
+
+  .queue-detail {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.06);
+    font-size: 12px;
+    color: #94a3b8;
+    gap: 16px;
+  }
+  .queue-detail.open { display: flex; flex-wrap: wrap; }
+
+  .name-edit-input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(230,184,0,0.4);
+    border-radius: 6px;
+    color: #e8e0f0;
+    font-size: 13px;
+    padding: 4px 10px;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ HEADER ═══════════════════════ -->
+<header style="height:60px; background: linear-gradient(90deg, #08040f, #0f0a14 40%, #1a1020); border-bottom: 1px solid rgba(230,184,0,0.2);"
+        class="flex items-center px-6 gap-0 sticky top-0 z-50">
+  <div class="flex items-center gap-3">
+    <i class="fa-solid fa-dragon" style="color:#e6b800; font-size:22px;"></i>
+    <span class="font-cinzel font-bold text-xl gold-text tracking-wider">DndMaster</span>
+    <span class="text-xs text-gray-600 tracking-widest uppercase ml-1">GM Suite</span>
+  </div>
+
+  <div style="width:1px; height:32px; background:rgba(230,184,0,0.2); margin: 0 20px;"></div>
+
+  <div class="flex items-center gap-2">
+    <span class="font-cinzel text-sm" style="color:#94a3b8;">Legends of Faltrad</span>
+    <i class="fa-solid fa-chevron-right text-xs" style="color:rgba(230,184,0,0.3);"></i>
+    <span class="font-cinzel text-sm" style="color:#e6b800;">Upload &amp; Review</span>
+  </div>
+
+  <div class="ml-auto flex items-center gap-4">
+    <div class="relative cursor-pointer" style="color:#94a3b8; font-size:18px;">
+      <i class="fa-regular fa-bell"></i>
+      <span style="position:absolute; top:-2px; right:-4px; width:8px; height:8px; background:#dc2626; border-radius:50%; display:block;"></span>
+    </div>
+    <div style="width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#e6b800,#c49b00); display:flex; align-items:center; justify-content:center; font-weight:700; color:#0f0a14; font-size:14px; cursor:pointer; border:2px solid rgba(230,184,0,0.4);">
+      DM
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+<main class="max-w-5xl mx-auto px-6 py-8 space-y-8">
+
+  <!-- ─── UPLOAD SECTION ─── -->
+  <section class="animate-fadeInUp">
+    <div class="flex items-center gap-3 mb-5">
+      <i class="fa-solid fa-cloud-arrow-up" style="color:#e6b800;"></i>
+      <h2 class="section-header">Upload Artifacts</h2>
+    </div>
+
+    <!-- Drop Zone -->
+    <div class="drop-zone flex flex-col items-center justify-center py-10 mb-5" id="dropZone"
+         onclick="document.getElementById('fileInput').click()"
+         ondragover="event.preventDefault(); this.classList.add('drag-over')"
+         ondragleave="this.classList.remove('drag-over')"
+         ondrop="event.preventDefault(); this.classList.remove('drag-over')">
+      <input type="file" id="fileInput" multiple class="hidden">
+      <i class="fa-solid fa-file-arrow-up text-4xl mb-3" style="color:rgba(230,184,0,0.4);"></i>
+      <p class="text-base font-medium" style="color:#e8e0f0;">Drop files here or click to browse</p>
+      <p class="text-xs mt-1" style="color:#6b5a80;">Supports .txt, .md, .pdf, .docx</p>
+    </div>
+
+    <!-- Category Pills -->
+    <div class="flex items-center gap-2 mb-5 flex-wrap">
+      <span class="text-xs uppercase tracking-widest mr-1" style="color:#6b5a80;">Category</span>
+      <button class="category-pill active" onclick="togglePill(this)">Lore</button>
+      <button class="category-pill" onclick="togglePill(this)">Transcript</button>
+      <button class="category-pill" onclick="togglePill(this)">Backstory</button>
+      <button class="category-pill" onclick="togglePill(this)">DM Notes</button>
+      <button class="category-pill" onclick="togglePill(this)">Campaign Details</button>
+    </div>
+
+    <!-- File List Header -->
+    <div class="grid gap-2 text-xs uppercase tracking-widest mb-2 px-1"
+         style="grid-template-columns: 1fr 140px 130px 100px auto auto auto; color:#4a3a5c;">
+      <span>File Name</span>
+      <span>Category</span>
+      <span>Origin Date</span>
+      <span>Session #</span>
+      <span>Visibility</span>
+      <span></span>
+      <span></span>
+    </div>
+
+    <!-- File Rows -->
+    <div class="space-y-2" id="fileList">
+      <!-- File 1: Session 34 Transcript -->
+      <div class="file-row" id="file-1">
+        <div class="flex items-center gap-2">
+          <i class="fa-regular fa-file-lines text-sm" style="color:#818cf8;"></i>
+          <input type="text" class="dm-input" value="Session 34 Transcript.txt" style="flex:1;">
+        </div>
+        <select class="dm-select w-full">
+          <option>Transcript</option>
+          <option>Lore</option>
+          <option>Backstory</option>
+          <option>DM Notes</option>
+          <option>Campaign Details</option>
+        </select>
+        <input type="date" class="dm-input" value="2026-03-28">
+        <input type="number" class="dm-input" placeholder="Session #" value="34">
+        <div class="visibility-toggle party" title="Party-visible" onclick="toggleVisibility(this, 1)">
+          <i class="fa-solid fa-eye"></i>
+        </div>
+        <span class="badge badge-yellow text-xs">Uploading 84%</span>
+        <button class="action-btn action-reject" title="Remove" onclick="removeFile(1)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- File 2: Strohm-Ziak Lore -->
+      <div class="file-row" id="file-2">
+        <div class="flex items-center gap-2">
+          <i class="fa-regular fa-file-code text-sm" style="color:#4ade80;"></i>
+          <input type="text" class="dm-input" value="Strohm-Ziak Lore.md" style="flex:1;">
+        </div>
+        <select class="dm-select w-full">
+          <option>Lore</option>
+          <option>Transcript</option>
+          <option>Backstory</option>
+          <option>DM Notes</option>
+          <option>Campaign Details</option>
+        </select>
+        <input type="date" class="dm-input" value="2025-11-10">
+        <input type="number" class="dm-input" placeholder="n/a" disabled style="opacity:0.3;">
+        <div class="visibility-toggle party" title="Party-visible" onclick="toggleVisibility(this, 2)">
+          <i class="fa-solid fa-eye"></i>
+        </div>
+        <span class="badge badge-green text-xs">Ready</span>
+        <button class="action-btn action-reject" title="Remove" onclick="removeFile(2)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- File 3: DM Secret Notes -->
+      <div class="file-row" id="file-3">
+        <div class="flex items-center gap-2">
+          <i class="fa-regular fa-file-code text-sm" style="color:#fb923c;"></i>
+          <input type="text" class="dm-input" value="DM Secret Notes - Red Circlet.md" style="flex:1;">
+        </div>
+        <select class="dm-select w-full">
+          <option>DM Notes</option>
+          <option>Lore</option>
+          <option>Transcript</option>
+          <option>Backstory</option>
+          <option>Campaign Details</option>
+        </select>
+        <input type="date" class="dm-input" value="2026-04-05">
+        <input type="number" class="dm-input" placeholder="n/a" disabled style="opacity:0.3;">
+        <div class="visibility-toggle dm-only" title="DM-only" onclick="toggleVisibility(this, 3)">
+          <i class="fa-solid fa-lock"></i>
+          <span>DM Only</span>
+        </div>
+        <span class="badge badge-green text-xs">Ready</span>
+        <button class="action-btn action-reject" title="Remove" onclick="removeFile(3)">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="flex items-center justify-between mt-5 pt-5" style="border-top: 1px solid rgba(255,255,255,0.06);">
+      <p class="text-xs" style="color:#6b5a80;">3 files staged &mdash; 2 ready, 1 uploading</p>
+      <button class="btn-gold px-6 py-2 rounded-lg text-sm flex items-center gap-2"
+              onclick="submitIngestion()">
+        <i class="fa-solid fa-bolt"></i>
+        Submit for Ingestion
+      </button>
+    </div>
+  </section>
+
+  <!-- ─── INGESTION QUEUE ─── -->
+  <section>
+    <div class="flex items-center gap-3 mb-4">
+      <i class="fa-solid fa-list-check" style="color:#e6b800;"></i>
+      <h2 class="section-header">Ingestion Queue</h2>
+    </div>
+
+    <div class="card p-4 space-y-0">
+
+      <!-- Item 1: Session 33 Transcript — Complete -->
+      <div class="queue-row">
+        <div class="flex items-center gap-3">
+          <div class="expand-btn" onclick="toggleDetail('detail-1', this)">
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </div>
+          <i class="fa-solid fa-file-lines text-sm" style="color:#818cf8;"></i>
+          <div class="flex-1">
+            <p class="text-sm font-medium" style="color:#e8e0f0;">Session 33 Transcript</p>
+            <p class="text-xs mt-0.5" style="color:#6b5a80;">Ingested 2 hours ago &middot; 47 facts extracted &middot; 12 entities identified</p>
+          </div>
+          <span class="badge badge-blue">Transcript</span>
+          <span class="badge badge-green"><i class="fa-solid fa-check mr-1"></i>Complete</span>
+        </div>
+        <div class="queue-detail" id="detail-1">
+          <span><i class="fa-solid fa-database mr-1" style="color:#818cf8;"></i> 47 facts stored</span>
+          <span><i class="fa-solid fa-user mr-1" style="color:#4ade80;"></i> 8 NPCs identified</span>
+          <span><i class="fa-solid fa-map-pin mr-1" style="color:#fb923c;"></i> 4 locations indexed</span>
+          <span><i class="fa-solid fa-scroll mr-1" style="color:#e6b800;"></i> 3 quest hooks</span>
+          <span><i class="fa-solid fa-exclamation-triangle mr-1" style="color:#facc15;"></i> 3 names pending approval</span>
+        </div>
+      </div>
+
+      <!-- Item 2: Session 32 Transcript — Complete -->
+      <div class="queue-row">
+        <div class="flex items-center gap-3">
+          <div class="expand-btn" onclick="toggleDetail('detail-2', this)">
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </div>
+          <i class="fa-solid fa-file-lines text-sm" style="color:#818cf8;"></i>
+          <div class="flex-1">
+            <p class="text-sm font-medium" style="color:#e8e0f0;">Session 32 Transcript</p>
+            <p class="text-xs mt-0.5" style="color:#6b5a80;">Ingested yesterday &middot; 39 facts extracted &middot; 9 entities identified</p>
+          </div>
+          <span class="badge badge-blue">Transcript</span>
+          <span class="badge badge-green"><i class="fa-solid fa-check mr-1"></i>Complete</span>
+        </div>
+        <div class="queue-detail" id="detail-2">
+          <span><i class="fa-solid fa-database mr-1" style="color:#818cf8;"></i> 39 facts stored</span>
+          <span><i class="fa-solid fa-user mr-1" style="color:#4ade80;"></i> 6 NPCs identified</span>
+          <span><i class="fa-solid fa-map-pin mr-1" style="color:#fb923c;"></i> 3 locations indexed</span>
+          <span><i class="fa-solid fa-scroll mr-1" style="color:#e6b800;"></i> 1 quest hook</span>
+        </div>
+      </div>
+
+      <!-- Item 3: Starting Lore — Complete -->
+      <div class="queue-row">
+        <div class="flex items-center gap-3">
+          <div class="expand-btn" onclick="toggleDetail('detail-3', this)">
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </div>
+          <i class="fa-solid fa-book text-sm" style="color:#4ade80;"></i>
+          <div class="flex-1">
+            <p class="text-sm font-medium" style="color:#e8e0f0;">Starting Lore: The Grand War</p>
+            <p class="text-xs mt-0.5" style="color:#6b5a80;">Ingested 3 days ago &middot; 82 facts extracted &middot; 21 entities identified</p>
+          </div>
+          <span class="badge badge-green" style="color:#86efac; border-color:rgba(134,239,172,0.25);">Lore</span>
+          <span class="badge badge-green"><i class="fa-solid fa-check mr-1"></i>Complete</span>
+        </div>
+        <div class="queue-detail" id="detail-3">
+          <span><i class="fa-solid fa-database mr-1" style="color:#818cf8;"></i> 82 facts stored</span>
+          <span><i class="fa-solid fa-user mr-1" style="color:#4ade80;"></i> 14 NPCs identified</span>
+          <span><i class="fa-solid fa-map-pin mr-1" style="color:#fb923c;"></i> 7 locations indexed</span>
+          <span><i class="fa-solid fa-landmark mr-1" style="color:#e6b800;"></i> 5 factions</span>
+        </div>
+      </div>
+
+      <!-- Item 4: Session 34 Transcript — Processing -->
+      <div class="queue-row">
+        <div class="flex items-center gap-3">
+          <div class="expand-btn" onclick="toggleDetail('detail-4', this)">
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </div>
+          <i class="fa-solid fa-file-lines text-sm" style="color:#818cf8;"></i>
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <p class="text-sm font-medium" style="color:#e8e0f0;">Session 34 Transcript</p>
+              <div class="spinner"></div>
+            </div>
+            <div class="flex items-center gap-3 mt-1.5">
+              <div class="progress-bar-bg flex-1">
+                <div class="progress-bar-fill" style="width:62%;"></div>
+              </div>
+              <span class="text-xs" style="color:#e6b800;">62%</span>
+            </div>
+            <p class="text-xs mt-0.5" style="color:#6b5a80;">Extracting facts &middot; ~2 min remaining</p>
+          </div>
+          <span class="badge badge-blue">Transcript</span>
+          <span class="badge badge-yellow"><i class="fa-solid fa-rotate mr-1"></i>Processing</span>
+        </div>
+        <div class="queue-detail" id="detail-4">
+          <span><i class="fa-solid fa-gear fa-spin mr-1" style="color:#e6b800;"></i> Extracting entities…</span>
+          <span><i class="fa-solid fa-hourglass-half mr-1" style="color:#94a3b8;"></i> Facts pending: ~40</span>
+        </div>
+      </div>
+
+      <!-- Item 5: Strohm-Ziak Lore — Queued -->
+      <div class="queue-row">
+        <div class="flex items-center gap-3">
+          <div class="expand-btn" style="color:#4a3a5c; cursor:default;">
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </div>
+          <i class="fa-solid fa-book text-sm" style="color:#4ade80;"></i>
+          <div class="flex-1">
+            <p class="text-sm font-medium" style="color:#e8e0f0;">Strohm-Ziak Lore</p>
+            <p class="text-xs mt-0.5" style="color:#6b5a80;">Queued &middot; waiting for current job to complete</p>
+          </div>
+          <span class="badge" style="background:rgba(134,239,172,0.08); color:#86efac; border:1px solid rgba(134,239,172,0.2);">Lore</span>
+          <span class="badge badge-gray"><i class="fa-regular fa-clock mr-1"></i>Queued</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── CANONICAL NAME APPROVAL ─── -->
+  <section>
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-tag" style="color:#e6b800;"></i>
+        <h2 class="section-header">Canonical Names Pending Approval</h2>
+        <span class="count-badge">7</span>
+      </div>
+      <button class="btn-gold px-4 py-1.5 rounded-lg text-xs flex items-center gap-2"
+              onclick="approveAllNames()">
+        <i class="fa-solid fa-check-double"></i>
+        Approve All Remaining
+      </button>
+    </div>
+
+    <div class="card p-4 space-y-3" id="nameApprovalList">
+
+      <!-- Name 1: Carnegie Melon — with correction suggestion -->
+      <div class="name-row" id="name-1">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-medium" style="color:#e8e0f0;">Carnegie Melon</span>
+              <i class="fa-solid fa-arrow-right text-xs" style="color:#6b5a80;"></i>
+              <span class="text-xs px-2 py-0.5 rounded" style="background:rgba(234,179,8,0.1); color:#facc15; border:1px solid rgba(234,179,8,0.2);">
+                <i class="fa-solid fa-lightbulb mr-1"></i>Suggest: "Carnegie Mellon"
+              </span>
+            </div>
+            <p class="text-xs mt-1" style="color:#6b5a80;">Extracted from: Session 33 Transcript, chunk 8 &middot; 2 occurrences</p>
+          </div>
+          <div id="name-1-actions" class="flex items-center gap-1.5">
+            <div class="action-btn action-approve" title="Approve suggested" onclick="approveName(1, 'Carnegie Mellon')"><i class="fa-solid fa-check"></i></div>
+            <div class="action-btn action-edit" title="Edit" onclick="editName(1)"><i class="fa-solid fa-pen"></i></div>
+            <div class="action-btn action-link" title="Link to existing entity"><i class="fa-solid fa-link"></i></div>
+            <div class="action-btn action-reject" title="Dismiss" onclick="dismissName(1)"><i class="fa-solid fa-xmark"></i></div>
+          </div>
+          <div id="name-1-edit" class="hidden w-full flex items-center gap-2 mt-2">
+            <input type="text" class="name-edit-input" value="Carnegie Mellon" id="name-1-input">
+            <button class="action-btn action-approve" onclick="confirmNameEdit(1)"><i class="fa-solid fa-check"></i></button>
+            <button class="action-btn action-reject" onclick="cancelNameEdit(1)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Name 2: Schroding Photons -->
+      <div class="name-row" id="name-2">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-medium" style="color:#e8e0f0;">Schroding Photons</span>
+              <span class="badge badge-blue text-xs">NPC</span>
+            </div>
+            <p class="text-xs mt-1" style="color:#6b5a80;">Extracted from: Session 34 Transcript, chunk 3 &middot; 1 occurrence</p>
+          </div>
+          <div id="name-2-actions" class="flex items-center gap-1.5">
+            <div class="action-btn action-approve" title="Approve" onclick="approveName(2, 'Schroding Photons')"><i class="fa-solid fa-check"></i></div>
+            <div class="action-btn action-edit" title="Edit" onclick="editName(2)"><i class="fa-solid fa-pen"></i></div>
+            <div class="action-btn action-link" title="Link to existing entity"><i class="fa-solid fa-link"></i></div>
+            <div class="action-btn action-reject" title="Dismiss" onclick="dismissName(2)"><i class="fa-solid fa-xmark"></i></div>
+          </div>
+          <div id="name-2-edit" class="hidden w-full flex items-center gap-2 mt-2">
+            <input type="text" class="name-edit-input" value="Schroding Photons" id="name-2-input">
+            <button class="action-btn action-approve" onclick="confirmNameEdit(2)"><i class="fa-solid fa-check"></i></button>
+            <button class="action-btn action-reject" onclick="cancelNameEdit(2)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Name 3: Tower of Azule — with correction -->
+      <div class="name-row" id="name-3">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-medium" style="color:#e8e0f0;">Tower of Azule</span>
+              <i class="fa-solid fa-arrow-right text-xs" style="color:#6b5a80;"></i>
+              <span class="text-xs px-2 py-0.5 rounded" style="background:rgba(234,179,8,0.1); color:#facc15; border:1px solid rgba(234,179,8,0.2);">
+                <i class="fa-solid fa-lightbulb mr-1"></i>Suggest: "Tower of Azul"
+              </span>
+              <span class="badge badge-ember text-xs">Location</span>
+            </div>
+            <p class="text-xs mt-1" style="color:#6b5a80;">Extracted from: Starting Lore: The Grand War, chunk 22 &middot; 5 occurrences</p>
+          </div>
+          <div id="name-3-actions" class="flex items-center gap-1.5">
+            <div class="action-btn action-approve" title="Approve suggested" onclick="approveName(3, 'Tower of Azul')"><i class="fa-solid fa-check"></i></div>
+            <div class="action-btn action-edit" title="Edit" onclick="editName(3)"><i class="fa-solid fa-pen"></i></div>
+            <div class="action-btn action-link" title="Link to existing entity"><i class="fa-solid fa-link"></i></div>
+            <div class="action-btn action-reject" title="Dismiss" onclick="dismissName(3)"><i class="fa-solid fa-xmark"></i></div>
+          </div>
+          <div id="name-3-edit" class="hidden w-full flex items-center gap-2 mt-2">
+            <input type="text" class="name-edit-input" value="Tower of Azul" id="name-3-input">
+            <button class="action-btn action-approve" onclick="confirmNameEdit(3)"><i class="fa-solid fa-check"></i></button>
+            <button class="action-btn action-reject" onclick="cancelNameEdit(3)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Name 4: Mayor Isabele — with correction, shown in EDIT mode -->
+      <div class="name-row" id="name-4" style="border-color:rgba(230,184,0,0.3); background:rgba(230,184,0,0.03);">
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-medium" style="color:#e8e0f0;">Mayor Isabele</span>
+              <i class="fa-solid fa-arrow-right text-xs" style="color:#6b5a80;"></i>
+              <span class="text-xs px-2 py-0.5 rounded" style="background:rgba(234,179,8,0.1); color:#facc15; border:1px solid rgba(234,179,8,0.2);">
+                <i class="fa-solid fa-lightbulb mr-1"></i>Suggest: "Mayor Isabelle"
+              </span>
+              <span class="badge badge-blue text-xs">NPC</span>
+            </div>
+            <p class="text-xs mt-1" style="color:#6b5a80;">Extracted from: Session 33 Transcript, chunk 19 &middot; 3 occurrences</p>
+          </div>
+          <div id="name-4-actions" class="flex items-center gap-1.5">
+            <div class="action-btn action-approve" title="Approve suggested" onclick="approveName(4, 'Mayor Isabelle')"><i class="fa-solid fa-check"></i></div>
+            <div class="action-btn action-edit" title="Edit" onclick="editName(4)"><i class="fa-solid fa-pen"></i></div>
+            <div class="action-btn action-link" title="Link to existing entity"><i class="fa-solid fa-link"></i></div>
+            <div class="action-btn action-reject" title="Dismiss" onclick="dismissName(4)"><i class="fa-solid fa-xmark"></i></div>
+          </div>
+          <!-- Pre-opened edit mode -->
+          <div id="name-4-edit" class="w-full flex items-center gap-2 mt-2">
+            <input type="text" class="name-edit-input" value="Mayor Isabelle" id="name-4-input">
+            <button class="action-btn action-approve" onclick="confirmNameEdit(4)"><i class="fa-solid fa-check"></i></button>
+            <button class="action-btn action-reject" onclick="cancelNameEdit(4)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Name 5: The Pale Covenant -->
+      <div class="name-row" id="name-5">
+        <div class="flex items-center gap-3">
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-medium" style="color:#e8e0f0;">The Pale Covenant</span>
+              <span class="badge badge-ember text-xs">Faction</span>
+            </div>
+            <p class="text-xs mt-1" style="color:#6b5a80;">Extracted from: Starting Lore: The Grand War, chunk 7 &middot; 8 occurrences</p>
+          </div>
+          <div id="name-5-actions" class="flex items-center gap-1.5">
+            <div class="action-btn action-approve" title="Approve" onclick="approveName(5, 'The Pale Covenant')"><i class="fa-solid fa-check"></i></div>
+            <div class="action-btn action-edit" title="Edit" onclick="editName(5)"><i class="fa-solid fa-pen"></i></div>
+            <div class="action-btn action-link" title="Link to existing entity"><i class="fa-solid fa-link"></i></div>
+            <div class="action-btn action-reject" title="Dismiss" onclick="dismissName(5)"><i class="fa-solid fa-xmark"></i></div>
+          </div>
+          <div id="name-5-edit" class="hidden w-full flex items-center gap-2 mt-2">
+            <input type="text" class="name-edit-input" value="The Pale Covenant" id="name-5-input">
+            <button class="action-btn action-approve" onclick="confirmNameEdit(5)"><i class="fa-solid fa-check"></i></button>
+            <button class="action-btn action-reject" onclick="cancelNameEdit(5)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Name 6: Grimwatch Keep -->
+      <div class="name-row" id="name-6">
+        <div class="flex items-center gap-3">
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-medium" style="color:#e8e0f0;">Grimwatch Keep</span>
+              <span class="badge badge-ember text-xs">Location</span>
+            </div>
+            <p class="text-xs mt-1" style="color:#6b5a80;">Extracted from: Session 32 Transcript, chunk 11 &middot; 2 occurrences</p>
+          </div>
+          <div id="name-6-actions" class="flex items-center gap-1.5">
+            <div class="action-btn action-approve" title="Approve" onclick="approveName(6, 'Grimwatch Keep')"><i class="fa-solid fa-check"></i></div>
+            <div class="action-btn action-edit" title="Edit" onclick="editName(6)"><i class="fa-solid fa-pen"></i></div>
+            <div class="action-btn action-link" title="Link to existing entity"><i class="fa-solid fa-link"></i></div>
+            <div class="action-btn action-reject" title="Dismiss" onclick="dismissName(6)"><i class="fa-solid fa-xmark"></i></div>
+          </div>
+          <div id="name-6-edit" class="hidden w-full flex items-center gap-2 mt-2">
+            <input type="text" class="name-edit-input" value="Grimwatch Keep" id="name-6-input">
+            <button class="action-btn action-approve" onclick="confirmNameEdit(6)"><i class="fa-solid fa-check"></i></button>
+            <button class="action-btn action-reject" onclick="cancelNameEdit(6)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Name 7: Thoradin Ironforge -->
+      <div class="name-row" id="name-7">
+        <div class="flex items-center gap-3">
+          <div class="flex-1">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-medium" style="color:#e8e0f0;">Thoradin Ironforge</span>
+              <span class="badge badge-blue text-xs">NPC</span>
+            </div>
+            <p class="text-xs mt-1" style="color:#6b5a80;">Extracted from: Session 34 Transcript, chunk 6 &middot; 4 occurrences</p>
+          </div>
+          <div id="name-7-actions" class="flex items-center gap-1.5">
+            <div class="action-btn action-approve" title="Approve" onclick="approveName(7, 'Thoradin Ironforge')"><i class="fa-solid fa-check"></i></div>
+            <div class="action-btn action-edit" title="Edit" onclick="editName(7)"><i class="fa-solid fa-pen"></i></div>
+            <div class="action-btn action-link" title="Link to existing entity"><i class="fa-solid fa-link"></i></div>
+            <div class="action-btn action-reject" title="Dismiss" onclick="dismissName(7)"><i class="fa-solid fa-xmark"></i></div>
+          </div>
+          <div id="name-7-edit" class="hidden w-full flex items-center gap-2 mt-2">
+            <input type="text" class="name-edit-input" value="Thoradin Ironforge" id="name-7-input">
+            <button class="action-btn action-approve" onclick="confirmNameEdit(7)"><i class="fa-solid fa-check"></i></button>
+            <button class="action-btn action-reject" onclick="cancelNameEdit(7)"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ─── FACT REVIEW PANEL ─── -->
+  <section class="pb-12">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-magnifying-glass-chart" style="color:#e6b800;"></i>
+        <h2 class="section-header">Facts Pending Review</h2>
+        <span class="count-badge">12</span>
+      </div>
+      <button class="btn-outline px-4 py-1.5 rounded-lg text-xs flex items-center gap-2" style="font-size:12px;">
+        <i class="fa-solid fa-filter"></i>
+        Filter by source
+      </button>
+    </div>
+
+    <div class="space-y-3" id="factList">
+
+      <!-- Fact 1 -->
+      <div class="fact-row" id="fact-1">
+        <div class="flex items-start gap-3">
+          <div class="flex-1">
+            <p class="text-sm leading-relaxed" style="color:#e8e0f0;">
+              The Red Circlet is a relic of the Third Age, said to grant its wearer dominion over blood magic. Its last known owner was the lich-queen Seraveth before her defeat at Grimwatch.
+            </p>
+            <div class="flex items-center gap-3 mt-2 flex-wrap">
+              <span class="text-xs" style="color:#6b5a80;">
+                <i class="fa-solid fa-book-open mr-1"></i>Session 33 Transcript, chunk 14
+              </span>
+              <span class="confidence-high"><i class="fa-solid fa-circle-check mr-1"></i>High confidence</span>
+              <div class="visibility-toggle dm-only" title="DM-only visibility" onclick="toggleFactVisibility(this)">
+                <i class="fa-solid fa-lock"></i>
+                <span>DM Only</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="action-btn action-approve" title="Approve" onclick="approveFact(1)"><i class="fa-solid fa-check"></i></div>
+            <div class="action-btn action-edit" title="Edit" onclick="editFact(1)"><i class="fa-solid fa-pen"></i></div>
+            <div class="action-btn action-reject" title="Reject" onclick="rejectFact(1)"><i class="fa-solid fa-xmark"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fact 2 — in EDIT MODE -->
+      <div class="fact-row edit-mode" id="fact-2">
+        <div class="flex items-start gap-3">
+          <div class="flex-1">
+            <p class="text-xs mb-2" style="color:#e6b800;"><i class="fa-solid fa-pen mr-1"></i>Editing fact</p>
+            <textarea class="dm-textarea" id="fact-2-text" rows="3">Mayor Isabelle controls the eastern trade routes and has long-standing ties to the Pale Covenant, though she publicly denies any involvement.</textarea>
+            <div class="flex items-center gap-3 mt-2 flex-wrap">
+              <span class="text-xs" style="color:#6b5a80;">
+                <i class="fa-solid fa-book-open mr-1"></i>Session 33 Transcript, chunk 19
+              </span>
+              <span class="confidence-medium"><i class="fa-solid fa-circle-half-stroke mr-1"></i>Medium confidence</span>
+              <div class="visibility-toggle party" title="Party-visible" onclick="toggleFactVisibility(this)">
+                <i class="fa-solid fa-eye"></i>
+                <span>Party</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 mt-3">
+              <button class="btn-gold px-4 py-1.5 rounded text-xs" onclick="saveFactEdit(2)">
+                <i class="fa-solid fa-check mr-1"></i>Save
+              </button>
+              <button class="btn-outline px-4 py-1.5 rounded text-xs" onclick="cancelFactEdit(2)">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fact 3 -->
+      <div class="fact-row" id="fact-3">
+        <div class="flex items-start gap-3">
+          <div class="flex-1">
+            <p class="text-sm leading-relaxed" style="color:#e8e0f0;">
+              Thoradin Ironforge served as the royal smith for three generations of Faltrad kings. He disappeared six months before the start of the campaign.
+            </p>
+            <div class="flex items-center gap-3 mt-2 flex-wrap">
+              <span class="text-xs" style="color:#6b5a80;">
+                <i class="fa-solid fa-book-open mr-1"></i>Session 34 Transcript, chunk 6
+              </span>
+              <span class="confidence-high"><i class="fa-solid fa-circle-check mr-1"></i>High confidence</span>
+              <div class="visibility-toggle party" title="Party-visible" onclick="toggleFactVisibility(this)">
+                <i class="fa-solid fa-eye"></i>
+                <span>Party</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="action-btn action-approve" title="Approve" onclick="approveFact(3)"><i class="fa-solid fa-check"></i></div>
+            <div class="action-btn action-edit" title="Edit" onclick="editFact(3)"><i class="fa-solid fa-pen"></i></div>
+            <div class="action-btn action-reject" title="Reject" onclick="rejectFact(3)"><i class="fa-solid fa-xmark"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fact 4 -->
+      <div class="fact-row" id="fact-4">
+        <div class="flex items-start gap-3">
+          <div class="flex-1">
+            <p class="text-sm leading-relaxed" style="color:#e8e0f0;">
+              The Pale Covenant is rumored to operate from a hidden sanctum beneath the Tower of Azul, accessed only through a ritual requiring moonlight and the blood of a willing sacrifice.
+            </p>
+            <div class="flex items-center gap-3 mt-2 flex-wrap">
+              <span class="text-xs" style="color:#6b5a80;">
+                <i class="fa-solid fa-book-open mr-1"></i>DM Secret Notes - Red Circlet, chunk 2
+              </span>
+              <span class="confidence-medium"><i class="fa-solid fa-circle-half-stroke mr-1"></i>Medium confidence</span>
+              <div class="visibility-toggle dm-only" title="DM-only visibility" onclick="toggleFactVisibility(this)">
+                <i class="fa-solid fa-lock"></i>
+                <span>DM Only</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <div class="action-btn action-approve" title="Approve" onclick="approveFact(4)"><i class="fa-solid fa-check"></i></div>
+            <div class="action-btn action-edit" title="Edit" onclick="editFact(4)"><i class="fa-solid fa-pen"></i></div>
+            <div class="action-btn action-reject" title="Reject" onclick="rejectFact(4)"><i class="fa-solid fa-xmark"></i></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<!-- ─── TOAST NOTIFICATION ─── -->
+<div id="toast" class="fixed bottom-6 right-6 hidden items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium"
+     style="background:linear-gradient(135deg,rgba(26,16,32,0.98),rgba(15,10,20,0.98)); border:1px solid rgba(230,184,0,0.25); box-shadow:0 8px 32px rgba(0,0,0,0.4); z-index:999;">
+  <i id="toast-icon" class="fa-solid fa-check" style="color:#4ade80;"></i>
+  <span id="toast-msg">Action completed</span>
+</div>
+
+<script>
+// ── Toast ──────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  const msgEl = document.getElementById('toast-msg');
+  icon.className = type === 'success'
+    ? 'fa-solid fa-check'
+    : type === 'warn'
+    ? 'fa-solid fa-triangle-exclamation'
+    : 'fa-solid fa-xmark';
+  icon.style.color = type === 'success' ? '#4ade80' : type === 'warn' ? '#facc15' : '#f87171';
+  msgEl.textContent = msg;
+  t.style.display = 'flex';
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+// ── Drop Zone ──────────────────────────────────────────
+function togglePill(el) {
+  el.classList.toggle('active');
+}
+
+// ── File Actions ───────────────────────────────────────
+function removeFile(id) {
+  const row = document.getElementById('file-' + id);
+  if (row) {
+    row.style.opacity = '0';
+    row.style.transition = 'opacity 0.3s';
+    setTimeout(() => row.remove(), 300);
+    showToast('File removed', 'warn');
+  }
+}
+
+function toggleVisibility(el, fileId) {
+  if (el.classList.contains('dm-only')) {
+    el.classList.remove('dm-only');
+    el.classList.add('party');
+    el.innerHTML = '<i class="fa-solid fa-eye"></i>';
+    el.title = 'Party-visible';
+    showToast('Visibility set to Party');
+  } else {
+    el.classList.remove('party');
+    el.classList.add('dm-only');
+    el.innerHTML = '<i class="fa-solid fa-lock"></i><span>DM Only</span>';
+    el.title = 'DM-only';
+    showToast('Visibility set to DM Only');
+  }
+}
+
+function submitIngestion() {
+  showToast('Files submitted for ingestion');
+}
+
+// ── Queue Expand ───────────────────────────────────────
+function toggleDetail(detailId, btn) {
+  const detail = document.getElementById(detailId);
+  const icon = btn.querySelector('i');
+  if (!detail) return;
+  if (detail.classList.contains('open')) {
+    detail.classList.remove('open');
+    icon.style.transform = 'rotate(0deg)';
+  } else {
+    detail.classList.add('open');
+    icon.style.transform = 'rotate(90deg)';
+  }
+  icon.style.transition = 'transform 0.2s';
+}
+
+// ── Name Approval ──────────────────────────────────────
+function approveName(id, canonicalName) {
+  const row = document.getElementById('name-' + id);
+  if (!row) return;
+  row.style.opacity = '0';
+  row.style.transition = 'opacity 0.3s, max-height 0.3s';
+  setTimeout(() => row.remove(), 300);
+  showToast('"' + canonicalName + '" approved');
+  updateNameCount(-1);
+}
+
+function dismissName(id) {
+  const row = document.getElementById('name-' + id);
+  if (!row) return;
+  row.style.opacity = '0';
+  row.style.transition = 'opacity 0.3s';
+  setTimeout(() => row.remove(), 300);
+  showToast('Name dismissed', 'warn');
+  updateNameCount(-1);
+}
+
+function editName(id) {
+  const editDiv = document.getElementById('name-' + id + '-edit');
+  const actionsDiv = document.getElementById('name-' + id + '-actions');
+  if (!editDiv) return;
+  editDiv.classList.toggle('hidden');
+  const row = document.getElementById('name-' + id);
+  if (!editDiv.classList.contains('hidden')) {
+    row.style.borderColor = 'rgba(230,184,0,0.3)';
+    row.style.background = 'rgba(230,184,0,0.03)';
+    editDiv.querySelector('input').focus();
+  } else {
+    row.style.borderColor = '';
+    row.style.background = '';
+  }
+}
+
+function confirmNameEdit(id) {
+  const input = document.getElementById('name-' + id + '-input');
+  const val = input ? input.value.trim() : '';
+  approveName(id, val || 'entity');
+}
+
+function cancelNameEdit(id) {
+  const editDiv = document.getElementById('name-' + id + '-edit');
+  const row = document.getElementById('name-' + id);
+  if (editDiv) editDiv.classList.add('hidden');
+  if (row) { row.style.borderColor = ''; row.style.background = ''; }
+}
+
+function updateNameCount(delta) {
+  const badge = document.querySelector('#nameApprovalList').closest('section').querySelector('.count-badge');
+  if (!badge) return;
+  const cur = parseInt(badge.textContent) || 0;
+  const next = Math.max(0, cur + delta);
+  badge.textContent = next;
+}
+
+function approveAllNames() {
+  const list = document.getElementById('nameApprovalList');
+  const rows = list.querySelectorAll('.name-row');
+  rows.forEach((row, i) => {
+    setTimeout(() => {
+      row.style.opacity = '0';
+      row.style.transition = 'opacity 0.25s';
+      setTimeout(() => row.remove(), 250);
+    }, i * 80);
+  });
+  const badge = document.querySelector('#nameApprovalList').closest('section').querySelector('.count-badge');
+  if (badge) badge.textContent = '0';
+  showToast('All names approved');
+}
+
+// ── Fact Review ────────────────────────────────────────
+function approveFact(id) {
+  const row = document.getElementById('fact-' + id);
+  if (!row) return;
+  row.style.opacity = '0';
+  row.style.transition = 'opacity 0.3s';
+  setTimeout(() => row.remove(), 300);
+  showToast('Fact approved and stored');
+  updateFactCount(-1);
+}
+
+function rejectFact(id) {
+  const row = document.getElementById('fact-' + id);
+  if (!row) return;
+  row.style.opacity = '0';
+  row.style.transition = 'opacity 0.3s';
+  setTimeout(() => row.remove(), 300);
+  showToast('Fact rejected', 'error');
+  updateFactCount(-1);
+}
+
+function editFact(id) {
+  const row = document.getElementById('fact-' + id);
+  if (!row) return;
+  // Get current text from the paragraph
+  const p = row.querySelector('p.text-sm');
+  const currentText = p ? p.textContent.trim() : '';
+
+  // Build inline edit
+  const meta = row.querySelector('.flex.items-center.gap-3.mt-2');
+  const existingTextarea = row.querySelector('textarea.dm-textarea');
+  if (existingTextarea) return; // already editing
+
+  row.classList.add('edit-mode');
+
+  // Replace actions with save/cancel
+  const actionsDiv = row.querySelector('.flex.items-center.gap-1\\.5.shrink-0');
+  if (actionsDiv) actionsDiv.remove();
+
+  // Insert textarea before meta
+  const editHeader = document.createElement('p');
+  editHeader.className = 'text-xs mb-2';
+  editHeader.style.color = '#e6b800';
+  editHeader.innerHTML = '<i class="fa-solid fa-pen mr-1"></i>Editing fact';
+
+  const ta = document.createElement('textarea');
+  ta.className = 'dm-textarea';
+  ta.id = 'fact-' + id + '-text';
+  ta.rows = 3;
+  ta.textContent = currentText;
+
+  const btnRow = document.createElement('div');
+  btnRow.className = 'flex items-center gap-2 mt-3';
+  btnRow.innerHTML = `
+    <button class="btn-gold px-4 py-1.5 rounded text-xs" onclick="saveFactEdit(${id})">
+      <i class="fa-solid fa-check mr-1"></i>Save
+    </button>
+    <button class="btn-outline px-4 py-1.5 rounded text-xs" onclick="cancelFactEdit(${id})">Cancel</button>
+  `;
+
+  if (p) p.replaceWith(editHeader);
+  const innerDiv = row.querySelector('.flex-1');
+  if (innerDiv) {
+    innerDiv.insertBefore(ta, meta);
+    innerDiv.appendChild(btnRow);
+  }
+  if (ta) ta.focus();
+}
+
+function saveFactEdit(id) {
+  const ta = document.getElementById('fact-' + id + '-text');
+  const newText = ta ? ta.value.trim() : '';
+  const row = document.getElementById('fact-' + id);
+  if (!row) return;
+
+  // Rebuild normal view
+  const inner = row.querySelector('.flex-1');
+  if (inner) {
+    const editHeader = inner.querySelector('p.text-xs');
+    if (editHeader) editHeader.remove();
+    if (ta) ta.remove();
+    const btnRow = inner.querySelector('.flex.items-center.gap-2.mt-3');
+    if (btnRow) btnRow.remove();
+
+    const p = document.createElement('p');
+    p.className = 'text-sm leading-relaxed';
+    p.style.color = '#e8e0f0';
+    p.textContent = newText;
+    const meta = inner.querySelector('.flex.items-center.gap-3.mt-2');
+    if (meta) inner.insertBefore(p, meta);
+  }
+
+  // Re-add action buttons
+  const outerFlex = row.querySelector('.flex.items-start.gap-3');
+  if (outerFlex) {
+    const actDiv = document.createElement('div');
+    actDiv.className = 'flex items-center gap-1.5 shrink-0';
+    actDiv.innerHTML = `
+      <div class="action-btn action-approve" title="Approve" onclick="approveFact(${id})"><i class="fa-solid fa-check"></i></div>
+      <div class="action-btn action-edit" title="Edit" onclick="editFact(${id})"><i class="fa-solid fa-pen"></i></div>
+      <div class="action-btn action-reject" title="Reject" onclick="rejectFact(${id})"><i class="fa-solid fa-xmark"></i></div>
+    `;
+    outerFlex.appendChild(actDiv);
+  }
+
+  row.classList.remove('edit-mode');
+  showToast('Fact updated');
+}
+
+function cancelFactEdit(id) {
+  // Reload the page-stored originals — simplest for prototype
+  const row = document.getElementById('fact-' + id);
+  if (!row) return;
+  row.classList.remove('edit-mode');
+  // Just remove the editing UI and restore original text via reload not ideal,
+  // so just collapse edit state by restoring from textarea value = original
+  const ta = document.getElementById('fact-' + id + '-text');
+  if (ta) saveFactEdit(id); // commit as-is and bail
+}
+
+function toggleFactVisibility(el) {
+  if (el.classList.contains('dm-only')) {
+    el.classList.remove('dm-only');
+    el.classList.add('party');
+    el.innerHTML = '<i class="fa-solid fa-eye"></i><span>Party</span>';
+    el.title = 'Party-visible';
+    showToast('Fact visibility set to Party');
+  } else {
+    el.classList.remove('party');
+    el.classList.add('dm-only');
+    el.innerHTML = '<i class="fa-solid fa-lock"></i><span>DM Only</span>';
+    el.title = 'DM-only';
+    showToast('Fact visibility set to DM Only');
+  }
+}
+
+function updateFactCount(delta) {
+  const badge = document.getElementById('factList').closest('section').querySelector('.count-badge');
+  if (!badge) return;
+  const cur = parseInt(badge.textContent) || 0;
+  badge.textContent = Math.max(0, cur + delta);
+}
+</script>
+</body>
+</html>

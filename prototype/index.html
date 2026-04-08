@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DndMaster — Legends of Faltrad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: { colors: {
+      parchment: '#f5e6c8',
+      gold: { 50: '#fff9e6', 100: '#fff0b3', 200: '#ffe680', 300: '#ffd94d', 400: '#ffcc1a', 500: '#e6b800', 600: '#b38f00', 700: '#806600', 800: '#4d3d00', 900: '#1a1400' },
+      ember: { 400: '#f97316', 500: '#ea580c', 600: '#c2410c' },
+      dragon: { 800: '#1a1020', 850: '#150d1a', 900: '#0f0a14', 950: '#0a0710' },
+    }, fontFamily: { display: ['Cinzel', 'serif'], body: ['Inter', 'sans-serif'] } } }
+  }
+</script>
+<style>
+  /* ── Reset & Base ─────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #e6b800;
+    --gold-light: #ffcc1a;
+    --gold-dim: #806600;
+    --gold-mid: #b38f00;
+    --sidebar-w: 260px;
+    --header-h: 60px;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #0f0a14;
+    color: #e5e5e5;
+    min-width: 1200px;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── Animations ───────────────────────────────────────── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 0 6px rgba(230,184,0,.3); }
+    50%      { box-shadow: 0 0 16px rgba(230,184,0,.6); }
+  }
+  @keyframes shimmer {
+    0%   { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes subtlePulse {
+    0%, 100% { opacity: .85; }
+    50%      { opacity: 1; }
+  }
+  @keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: .4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .fade-in     { animation: fadeIn .6s ease both; }
+  .fade-in-up  { animation: fadeInUp .5s ease both; }
+  .delay-1     { animation-delay: .1s; }
+  .delay-2     { animation-delay: .2s; }
+  .delay-3     { animation-delay: .3s; }
+  .delay-4     { animation-delay: .4s; }
+  .delay-5     { animation-delay: .5s; }
+  .delay-6     { animation-delay: .6s; }
+
+  /* ── Header / Nav ─────────────────────────────────────── */
+  header {
+    height: var(--header-h);
+    background: linear-gradient(90deg, #0a0710, #0f0a14 40%, #150d1a);
+    border-bottom: 1px solid var(--gold-dim);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    position: relative;
+    z-index: 100;
+  }
+  .brand {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), #b38f00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: #6b7280;
+    margin-left: 4px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .header-divider {
+    width: 1px;
+    height: 32px;
+    background: var(--gold-dim);
+    margin: 0 20px;
+  }
+  .campaign-name {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    color: #9ca3af;
+    letter-spacing: .5px;
+  }
+  .campaign-name span {
+    color: var(--gold);
+  }
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .notif-badge {
+    position: relative;
+    font-size: 18px;
+    cursor: pointer;
+    color: #9ca3af;
+    transition: color .2s;
+  }
+  .notif-badge:hover { color: var(--gold-light); }
+  .notif-badge .dot {
+    position: absolute;
+    top: -2px; right: -4px;
+    width: 8px; height: 8px;
+    background: #d44;
+    border-radius: 50%;
+    animation: subtlePulse 2s infinite;
+  }
+  .user-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--gold-dim);
+    object-fit: cover;
+    cursor: pointer;
+    transition: border-color .2s;
+  }
+  .user-avatar:hover { border-color: var(--gold-light); }
+
+  /* ── Layout Shell ─────────────────────────────────────── */
+  .app-body {
+    display: flex;
+    height: calc(100vh - var(--header-h));
+  }
+
+  /* ── Sidebar ──────────────────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: linear-gradient(180deg, #0a0710, #0f0a14);
+    border-right: 1px solid rgba(230,184,0,.15);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sidebar-title {
+    padding: 16px 18px 8px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-mid);
+    font-weight: 600;
+  }
+  .domain-list {
+    list-style: none;
+    padding: 0 8px;
+  }
+  .domain-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #9ca3af;
+    transition: all .2s;
+    margin-bottom: 2px;
+  }
+  .domain-item:hover {
+    background: rgba(230,184,0,.08);
+    color: #e5e5e5;
+  }
+  .domain-item.active {
+    background: linear-gradient(90deg, rgba(230,184,0,.15), rgba(230,184,0,.05));
+    color: var(--gold-light);
+    border-left: 3px solid var(--gold);
+  }
+  .domain-item.locked {
+    opacity: .35;
+    cursor: not-allowed;
+  }
+  .domain-icon { font-size: 15px; width: 22px; text-align: center; color: inherit; }
+  .domain-label { font-weight: 500; }
+
+  .sub-list {
+    list-style: none;
+    padding: 2px 0 4px 44px;
+  }
+  .sub-item {
+    padding: 6px 10px;
+    font-size: 13px;
+    color: #4b5563;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all .2s;
+    margin-bottom: 1px;
+  }
+  .sub-item:hover { color: #9ca3af; background: rgba(255,255,255,.04); }
+  .sub-item.active { color: var(--gold-light); background: rgba(230,184,0,.1); }
+
+  /* Party bar */
+  .party-section {
+    margin-top: auto;
+    border-top: 1px solid rgba(230,184,0,.12);
+    padding: 12px 14px;
+  }
+  .party-section-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-mid);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .party-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .party-member {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .party-member:hover { background: rgba(255,255,255,.05); }
+  .party-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(230,184,0,.2);
+    flex-shrink: 0;
+  }
+  .party-avatar.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #150d1a;
+    color: #4b5563;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .party-info { line-height: 1.3; }
+  .party-char { font-size: 12px; font-weight: 600; color: #e5e5e5; }
+  .party-player { font-size: 10px; color: #4b5563; }
+
+  /* ── Main Content ─────────────────────────────────────── */
+  .main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  /* Session Recap Banner */
+  .session-recap {
+    position: relative;
+    margin: 16px 20px 0;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .session-recap-bg {
+    position: absolute;
+    inset: 0;
+    background: url('file:///home/lstory/Desktop/Strohm-Ziak%20Heights.png') center/cover;
+    opacity: .18;
+    filter: blur(1px);
+  }
+  .session-recap-overlay {
+    position: relative;
+    background: linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    border: 1px solid rgba(230,184,0,.2);
+    border-radius: 12px;
+    padding: 18px 24px;
+    box-shadow: 0 0 20px rgba(230,184,0,0.15), 0 0 40px rgba(230,184,0,0.05);
+  }
+  .recap-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .recap-badge {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    color: #0a0710;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .recap-title {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    color: var(--gold-light);
+  }
+  .recap-date {
+    margin-left: auto;
+    font-size: 12px;
+    color: #4b5563;
+  }
+  .recap-body {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #9ca3af;
+  }
+  .recap-body em { color: var(--gold-light); font-style: normal; font-weight: 500; }
+
+  /* ── Center Area: Chat + Entity ───────────────────────── */
+  .content-panels {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    padding: 16px 20px 16px;
+    gap: 16px;
+  }
+
+  /* ── Inquiry Chat Panel ───────────────────────────────── */
+  .chat-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    border: 1px solid rgba(230,184,0,.12);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    min-width: 0;
+  }
+  .chat-backdrop {
+    position: absolute;
+    inset: 0;
+    background: url('file:///home/lstory/Desktop/Ivy.jpeg') center/cover;
+    opacity: .07;
+    pointer-events: none;
+  }
+  .chat-header {
+    position: relative;
+    padding: 12px 18px;
+    border-bottom: 1px solid rgba(230,184,0,.1);
+    background: rgba(0,0,0,.25);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .chat-header-icon {
+    font-size: 18px;
+    color: var(--gold);
+  }
+  .chat-header-title {
+    font-family: 'Cinzel', serif;
+    font-size: 15px;
+    color: #e5e5e5;
+  }
+  .chat-header-sub {
+    font-size: 12px;
+    color: #4b5563;
+    margin-left: auto;
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+  }
+  .chat-messages::-webkit-scrollbar { width: 6px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: rgba(230,184,0,.2); border-radius: 3px; }
+
+  .msg { max-width: 80%; animation: fadeInUp .4s ease both; }
+  .msg.user { align-self: flex-end; }
+  .msg.ai   { align-self: flex-start; }
+  .msg-bubble {
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    position: relative;
+  }
+  .msg.user .msg-bubble {
+    background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+    border: 1px solid rgba(255,255,255,0.12);
+    border-bottom-right-radius: 4px;
+    color: #e5e5e5;
+  }
+  .msg.ai .msg-bubble {
+    background: linear-gradient(135deg, rgba(230,184,0,0.1), rgba(230,184,0,0.05));
+    border: 1px solid rgba(230,184,0,0.2);
+    border-bottom-left-radius: 4px;
+    color: #e5e5e5;
+  }
+  .msg-sender {
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .msg.user .msg-sender { color: #d1d5db; }
+  .msg.ai .msg-sender   { color: var(--gold); }
+  .msg-citation {
+    display: inline-block;
+    background: rgba(230,184,0,.15);
+    border: 1px solid rgba(230,184,0,.2);
+    color: var(--gold);
+    font-size: 11px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin: 0 2px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .msg-citation:hover { background: rgba(230,184,0,.3); }
+
+  .chat-input-area {
+    position: relative;
+    padding: 12px 16px;
+    border-top: 1px solid rgba(230,184,0,.1);
+    background: rgba(0,0,0,.3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .chat-input {
+    flex: 1;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(230,184,0,.15);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    color: #e5e5e5;
+    outline: none;
+    transition: border-color .2s;
+    font-family: 'Inter', sans-serif;
+  }
+  .chat-input::placeholder { color: #4b5563; }
+  .chat-input:focus { border-color: var(--gold); }
+  .send-btn {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    border: 1px solid var(--gold-dim);
+    background: linear-gradient(135deg, rgba(230,184,0,.2), rgba(230,184,0,.08));
+    color: var(--gold-light);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+  .send-btn:hover {
+    background: linear-gradient(135deg, rgba(230,184,0,.35), rgba(230,184,0,.15));
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(230,184,0,.3);
+  }
+
+  /* ── Entity Detail Panel ──────────────────────────────── */
+  .entity-panel {
+    width: 380px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    border: 1px solid rgba(230,184,0,.12);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .entity-hero {
+    position: relative;
+    height: 160px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .entity-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(.7);
+  }
+  .entity-hero-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 16px 18px 14px;
+    background: linear-gradient(transparent, rgba(10,7,16,.95));
+  }
+  .entity-name {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    color: var(--gold-light);
+    line-height: 1.2;
+  }
+  .entity-title {
+    font-size: 12px;
+    color: #4b5563;
+    margin-top: 2px;
+  }
+
+  .entity-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px;
+  }
+  .entity-body::-webkit-scrollbar { width: 5px; }
+  .entity-body::-webkit-scrollbar-track { background: transparent; }
+  .entity-body::-webkit-scrollbar-thumb { background: rgba(230,184,0,.15); border-radius: 3px; }
+
+  .entity-narrative {
+    font-size: 13px;
+    line-height: 1.65;
+    color: #9ca3af;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(230,184,0,.1);
+  }
+
+  .entity-stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(230,184,0,.1);
+  }
+  .stat-chip {
+    background: rgba(230,184,0,.08);
+    border: 1px solid rgba(230,184,0,.12);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    color: #9ca3af;
+  }
+  .stat-chip strong {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .entity-section-title {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-mid);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .relationships {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .rel-tag {
+    background: rgba(230,184,0,.08);
+    border: 1px solid rgba(230,184,0,.15);
+    color: var(--gold-mid);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .rel-tag:hover {
+    background: rgba(230,184,0,.15);
+    border-color: rgba(230,184,0,.3);
+    color: var(--gold-light);
+  }
+
+  .entity-inquiry {
+    padding: 12px 18px;
+    border-top: 1px solid rgba(230,184,0,.1);
+    background: rgba(0,0,0,.2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .entity-inquiry input {
+    flex: 1;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(230,184,0,.12);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #e5e5e5;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+    transition: border-color .2s;
+  }
+  .entity-inquiry input::placeholder { color: #4b5563; }
+  .entity-inquiry input:focus { border-color: var(--gold); }
+  .entity-inquiry button {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--gold-dim);
+    background: rgba(230,184,0,.1);
+    color: var(--gold);
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+  .entity-inquiry button:hover {
+    background: rgba(230,184,0,.25);
+    box-shadow: 0 0 10px rgba(230,184,0,.2);
+  }
+
+  /* ── Scrollbar global ─────────────────────────────────── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(230,184,0,.15); border-radius: 3px; }
+
+  /* ── Utility ──────────────────────────────────────────── */
+  .gold-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    margin: 8px 0;
+  }
+
+  /* ── Hover glow on cards ──────────────────────────────── */
+  .chat-panel:hover, .entity-panel:hover {
+    border-color: rgba(230,184,0,.22);
+    box-shadow: 0 0 20px rgba(230,184,0,0.15), 0 0 40px rgba(230,184,0,0.05);
+    transition: border-color .3s, box-shadow .3s;
+  }
+
+  .session-recap:hover .session-recap-overlay {
+    border-color: rgba(230,184,0,.35);
+    box-shadow: 0 0 20px rgba(230,184,0,.08);
+    transition: border-color .3s, box-shadow .3s;
+  }
+
+  /* ── Typing indicator ─────────────────────────────────── */
+  .typing-dots {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px 0;
+  }
+  .typing-dots span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: .4;
+    animation: typingBounce 1.4s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: .2s; }
+  .typing-dots span:nth-child(3) { animation-delay: .4s; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════
+     HEADER
+     ════════════════════════════════════════════════════════ -->
+<header class="fade-in">
+  <span class="brand">DndMaster</span>
+  <span class="brand-sub">Campaign Intelligence</span>
+  <div class="header-divider"></div>
+  <span class="campaign-name">Campaign: <span>Legends of Faltrad</span></span>
+  <div class="header-right">
+    <div class="notif-badge" title="Notifications">
+      <i class="fa-solid fa-bell"></i>
+      <span class="dot"></span>
+    </div>
+    <div class="notif-badge" title="Session Schedule"><i class="fa-solid fa-calendar-days"></i></div>
+    <img class="user-avatar" src="file:///home/lstory/Desktop/Mal.png" alt="User Avatar" title="Malvictus (Isaac)">
+  </div>
+</header>
+
+<div class="app-body">
+  <!-- ════════════════════════════════════════════════════
+       SIDEBAR
+       ════════════════════════════════════════════════════ -->
+  <aside class="sidebar fade-in delay-1">
+    <div class="sidebar-title">Domains</div>
+    <ul class="domain-list">
+      <li class="domain-item fade-in-up delay-1">
+        <span class="domain-icon"><i class="fa-solid fa-sword"></i></span>
+        <span class="domain-label">PCs</span>
+      </li>
+      <li class="domain-item active fade-in-up delay-2">
+        <span class="domain-icon"><i class="fa-solid fa-user"></i></span>
+        <span class="domain-label">NPCs</span>
+      </li>
+    </ul>
+    <!-- NPC Sub-list -->
+    <ul class="sub-list fade-in delay-3">
+      <li class="sub-item active">Mayor Isabelle</li>
+      <li class="sub-item">Devrone</li>
+      <li class="sub-item">Schroding Photons</li>
+      <li class="sub-item">Ehrr&uuml;n Faltrad</li>
+    </ul>
+    <ul class="domain-list">
+      <li class="domain-item fade-in-up delay-3">
+        <span class="domain-icon"><i class="fa-solid fa-map-pin"></i></span>
+        <span class="domain-label">Locations</span>
+      </li>
+      <li class="domain-item fade-in-up delay-3">
+        <span class="domain-icon"><i class="fa-solid fa-book"></i></span>
+        <span class="domain-label">Lore</span>
+      </li>
+      <li class="domain-item fade-in-up delay-4">
+        <span class="domain-icon"><i class="fa-solid fa-link"></i></span>
+        <span class="domain-label">Hooks</span>
+      </li>
+      <li class="domain-item fade-in-up delay-4">
+        <span class="domain-icon"><i class="fa-solid fa-clock"></i></span>
+        <span class="domain-label">Timeline</span>
+      </li>
+      <li class="domain-item fade-in-up delay-5">
+        <span class="domain-icon"><i class="fa-solid fa-backpack"></i></span>
+        <span class="domain-label">Inventory</span>
+      </li>
+      <li class="domain-item locked fade-in-up delay-5">
+        <span class="domain-icon"><i class="fa-solid fa-lock"></i></span>
+        <span class="domain-label">DM-Notes</span>
+      </li>
+    </ul>
+
+    <!-- Party Bar -->
+    <div class="party-section fade-in delay-5">
+      <div class="party-section-title">The Party</div>
+      <div class="party-grid">
+        <div class="party-member">
+          <img class="party-avatar" src="file:///home/lstory/Desktop/Mal.png" alt="Malvictus">
+          <div class="party-info">
+            <div class="party-char">Malvictus</div>
+            <div class="party-player">Isaac</div>
+          </div>
+        </div>
+        <div class="party-member">
+          <img class="party-avatar" src="file:///home/lstory/Desktop/Astara_150_150_icon.png" alt="Ergie">
+          <div class="party-info">
+            <div class="party-char">Ergie</div>
+            <div class="party-player">Greg</div>
+          </div>
+        </div>
+        <div class="party-member">
+          <div class="party-avatar placeholder">G</div>
+          <div class="party-info">
+            <div class="party-char">Glastomyr</div>
+            <div class="party-player">Brian</div>
+          </div>
+        </div>
+        <div class="party-member">
+          <img class="party-avatar" src="file:///home/lstory/Desktop/Desktop%20Images/02ffd38c-c8f3-4207-be88-378b0a65b8c6.png" alt="Trixie">
+          <div class="party-info">
+            <div class="party-char">Trixie</div>
+            <div class="party-player">Michele</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ════════════════════════════════════════════════════
+       MAIN CONTENT
+       ════════════════════════════════════════════════════ -->
+  <div class="main-content">
+
+    <!-- Session Recap -->
+    <div class="session-recap fade-in-up delay-2">
+      <div class="session-recap-bg"></div>
+      <div class="session-recap-overlay">
+        <div class="recap-header">
+          <span class="recap-badge">Latest</span>
+          <span class="recap-title">Session 33 Recap</span>
+          <span class="recap-date">Played March 29, 2026</span>
+        </div>
+        <div class="recap-body">
+          The party pressed deeper into the <em>Tower of Azul</em>, navigating its shifting corridors of crystalline stone and whispering shadows. After Malvictus dispelled the warding glyph on the third landing, the group discovered a chamber of maps charting ley lines beneath Carnegie Mellon. Armed with this evidence, they confronted <em>Mayor Isabelle</em> at the town hall, demanding answers about the town's failing harvests and the strange sickness spreading through the lower quarters. The Mayor, visibly shaken, revealed she had struck a pact with an unnamed benefactor to keep the town solvent &mdash; but the cost was becoming clear. An uneasy truce was formed: the party would investigate the ley line corruption in exchange for amnesty and the Mayor's resources.
+        </div>
+      </div>
+    </div>
+
+    <!-- Center panels -->
+    <div class="content-panels">
+
+      <!-- Chat Panel -->
+      <div class="chat-panel fade-in-up delay-3">
+        <div class="chat-backdrop"></div>
+        <div class="chat-header">
+          <span class="chat-header-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+          <span class="chat-header-title">Campaign Inquiry</span>
+          <span class="chat-header-sub">Ask anything about your campaign</span>
+        </div>
+        <div class="chat-messages">
+          <div class="msg user fade-in-up delay-3">
+            <div class="msg-bubble">
+              <div class="msg-sender">Malvictus (Isaac)</div>
+              What happened with Mayor Isabelle and the Tower of Azul? When did we first learn about her connection to the tower?
+            </div>
+          </div>
+          <div class="msg ai fade-in-up delay-4">
+            <div class="msg-bubble">
+              <div class="msg-sender">DndMaster</div>
+              <p style="margin-bottom:8px;">Mayor Isabelle's connection to the Tower of Azul was first hinted at in <span class="msg-citation">Session 18</span> when Schroding Photons overheard a merchant in the Brass Tankard mention that "the Mayor's hands aren't clean in this." However, the party didn't pursue the lead until <span class="msg-citation">Session 24</span>, when Devrone provided a sealed letter implicating Isabelle in authorizing the tower's construction.</p>
+              <p style="margin-bottom:8px;">By <span class="msg-citation">Session 28</span>, the party had gathered enough evidence to confront her, but chose to investigate the tower first. In the most recent session <span class="msg-citation">Session 33</span>, the confrontation finally happened &mdash; Isabelle admitted to striking a bargain with an unknown entity to fund the tower's construction, believing it would channel arcane energy to revitalize Carnegie Mellon's failing trade routes.</p>
+              <p>The tower has instead been siphoning ley line energy, causing crop failures and the spreading sickness in the lower quarters. Isabelle now claims she wants to undo the damage but cannot do so alone.</p>
+            </div>
+          </div>
+          <div class="msg user fade-in-up delay-5">
+            <div class="msg-bubble">
+              <div class="msg-sender">Malvictus (Isaac)</div>
+              Who is the unnamed benefactor she mentioned? Do we have any clues?
+            </div>
+          </div>
+          <div class="msg ai fade-in-up delay-6">
+            <div class="msg-bubble">
+              <div class="msg-sender">DndMaster</div>
+              <p style="margin-bottom:8px;">The benefactor's identity hasn't been confirmed, but there are several threads worth pulling:</p>
+              <p style="margin-bottom:8px;"><strong>1.</strong> In <span class="msg-citation">Session 20</span>, Ehrr&uuml;n Faltrad warned the party about "old powers waking beneath the Proloquad" and referenced a figure called <em>The Archivist</em> who trades in forbidden knowledge.</p>
+              <p style="margin-bottom:8px;"><strong>2.</strong> The sealed letter from Devrone in <span class="msg-citation">Session 24</span> bore a wax seal with a symbol none of you recognized &mdash; an eye within a compass rose. Glastomyr's Arcana check (nat 19) suggested it was associated with a pre-Faltrad organization.</p>
+              <p><strong>3.</strong> Most recently, the ley line maps found in the Tower <span class="msg-citation">Session 33</span> had annotations in a script that Ergie identified as Celestial, but corrupted &mdash; possibly a cipher. This is an active hook your party can investigate.</p>
+            </div>
+          </div>
+          <!-- Typing indicator -->
+          <div class="msg ai fade-in delay-6" style="max-width:120px;">
+            <div class="msg-bubble" style="padding:10px 16px;">
+              <div class="typing-dots">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <input class="chat-input" type="text" placeholder="Ask about your campaign..." id="chatInput">
+          <button class="send-btn" onclick="sendMessage()" title="Send"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+
+      <!-- Entity Detail Panel -->
+      <div class="entity-panel fade-in-up delay-4">
+        <div class="entity-hero">
+          <img src="file:///home/lstory/Desktop/Desktop%20Images/Astara.png" alt="Mayor Isabelle">
+          <div class="entity-hero-overlay">
+            <div class="entity-name">Mayor Isabelle</div>
+            <div class="entity-title">Mayor of Carnegie Mellon &bull; NPC</div>
+          </div>
+        </div>
+        <div class="entity-body">
+          <div class="entity-narrative fade-in-up delay-4">
+            A stern but practical leader of Carnegie Mellon in the Proloquad. Has a tenuous relationship with the adventuring party after they erected the Tower of Azul in her town, causing disruption to trade routes and daily life. She initially wanted to have the party expelled but has since formed an uneasy alliance born of necessity, as dark forces threaten the region.
+          </div>
+
+          <div class="entity-stats fade-in-up delay-5">
+            <div class="stat-chip"><strong>First Seen:</strong> Session 12</div>
+            <div class="stat-chip"><strong>Last Seen:</strong> Session 33</div>
+            <div class="stat-chip"><strong>Appearances:</strong> 8 sessions</div>
+            <div class="stat-chip"><strong>Disposition:</strong> Wary Ally</div>
+          </div>
+
+          <div class="entity-section-title">Relationships</div>
+          <div class="relationships fade-in-up delay-5">
+            <span class="rel-tag"><i class="fa-solid fa-city" style="margin-right:5px;"></i>Carnegie Mellon</span>
+            <span class="rel-tag"><i class="fa-solid fa-tower-observation" style="margin-right:5px;"></i>Tower of Azul</span>
+            <span class="rel-tag"><i class="fa-solid fa-user" style="margin-right:5px;"></i>Schroding Photons</span>
+            <span class="rel-tag"><i class="fa-solid fa-sword" style="margin-right:5px;"></i>The Party</span>
+            <span class="rel-tag"><i class="fa-solid fa-user" style="margin-right:5px;"></i>Devrone</span>
+            <span class="rel-tag"><i class="fa-solid fa-circle-question" style="margin-right:5px;"></i>The Archivist</span>
+          </div>
+
+          <div class="entity-section-title" style="margin-top:8px;">Key Events</div>
+          <div style="font-size:12px; color:#4b5563; line-height:1.6; margin-top:4px;">
+            <div style="display:flex; gap:8px; margin-bottom:6px;">
+              <span style="color:var(--gold); flex-shrink:0;">S12</span>
+              <span>First encounter at the Carnegie Mellon town gates</span>
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:6px;">
+              <span style="color:var(--gold); flex-shrink:0;">S18</span>
+              <span>Connection to the Tower of Azul first hinted</span>
+            </div>
+            <div style="display:flex; gap:8px; margin-bottom:6px;">
+              <span style="color:var(--gold); flex-shrink:0;">S24</span>
+              <span>Sealed letter implicating Isabelle discovered</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <span style="color:var(--gold); flex-shrink:0;">S33</span>
+              <span>Confrontation &mdash; revealed the pact, truce formed</span>
+            </div>
+          </div>
+        </div>
+        <div class="entity-inquiry">
+          <input type="text" placeholder="Ask about Mayor Isabelle..." id="entityInput">
+          <button onclick="entityAsk()" title="Ask"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     Minimal JS for interactivity
+     ════════════════════════════════════════════════════════ -->
+<script>
+  // Sidebar domain toggling
+  document.querySelectorAll('.domain-item:not(.locked)').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.domain-item').forEach(d => d.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // Sub-item selection
+  document.querySelectorAll('.sub-item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.sub-item').forEach(s => s.classList.remove('active'));
+      item.classList.add('active');
+    });
+  });
+
+  // Chat send (cosmetic)
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const messages = document.querySelector('.chat-messages');
+    // Remove typing indicator
+    const typing = messages.querySelector('.msg:last-child');
+
+    const userMsg = document.createElement('div');
+    userMsg.className = 'msg user fade-in-up';
+    userMsg.innerHTML = `
+      <div class="msg-bubble">
+        <div class="msg-sender">Malvictus (Isaac)</div>
+        ${escapeHtml(text)}
+      </div>`;
+    messages.insertBefore(userMsg, typing);
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function entityAsk() {
+    const input = document.getElementById('entityInput');
+    input.value = '';
+    input.placeholder = 'Thinking...';
+    setTimeout(() => { input.placeholder = 'Ask about Mayor Isabelle...'; }, 2000);
+  }
+
+  // Enter key support
+  document.getElementById('chatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') sendMessage();
+  });
+  document.getElementById('entityInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') entityAsk();
+  });
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Citation click handler (cosmetic tooltip)
+  document.querySelectorAll('.msg-citation').forEach(cite => {
+    cite.addEventListener('click', () => {
+      const session = cite.textContent;
+      cite.style.background = 'rgba(230,184,0,.4)';
+      cite.title = `View ${session} transcript`;
+      setTimeout(() => { cite.style.background = ''; }, 600);
+    });
+  });
+</script>
+
+</body>
+</html>

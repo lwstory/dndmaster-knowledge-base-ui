@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DndMaster — Locations — Carnegie Mellon</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-deepest:   #0f0a14;
+    --bg-deep:      #1a1020;
+    --bg-mid:       #150d1a;
+    --gold:         #e6b800;
+    --gold-light:   #f0cc33;
+    --gold-dim:     rgba(230,184,0,0.35);
+    --gold-faint:   rgba(230,184,0,0.12);
+    --ember:        #c0440a;
+    --text-primary: #ede0f5;
+    --text-secondary: #a891c0;
+    --text-dim:     #6b5a80;
+    --card-bg:      linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    --card-border:  1px solid rgba(230,184,0,0.12);
+    --sidebar-w:    260px;
+    --header-h:     60px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-deepest);
+    color: var(--text-primary);
+    min-width: 1100px;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes goldPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(230,184,0,.2); }
+    50%      { box-shadow: 0 0 20px rgba(230,184,0,.5); }
+  }
+  @keyframes subtlePulse {
+    0%, 100% { opacity: .8; }
+    50%      { opacity: 1; }
+  }
+
+  .fade-in    { animation: fadeIn .5s ease both; }
+  .fade-in-up { animation: fadeInUp .45s ease both; }
+  .d1 { animation-delay: .05s; }
+  .d2 { animation-delay: .12s; }
+  .d3 { animation-delay: .20s; }
+  .d4 { animation-delay: .28s; }
+  .d5 { animation-delay: .36s; }
+
+  /* ── Header ── */
+  header {
+    height: var(--header-h);
+    background: linear-gradient(90deg, #0a0614, #150d1a 45%, #1e1228);
+    border-bottom: 1px solid var(--gold-dim);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 0;
+    flex-shrink: 0;
+    z-index: 100;
+  }
+  .brand {
+    font-family: 'Cinzel', serif;
+    font-size: 21px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), #b88e00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-left: 6px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .header-divider {
+    width: 1px; height: 30px;
+    background: var(--gold-dim);
+    margin: 0 20px;
+    flex-shrink: 0;
+  }
+
+  /* Domain nav */
+  .domain-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+  }
+  .domain-nav a {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 4px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    letter-spacing: .5px;
+    transition: color .15s, background .15s;
+  }
+  .domain-nav a:hover { color: var(--text-primary); background: rgba(255,255,255,.05); }
+  .domain-nav a.active {
+    color: var(--gold);
+    background: rgba(230,184,0,.1);
+    border: 1px solid rgba(230,184,0,.2);
+  }
+
+  .header-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .icon-btn {
+    font-size: 17px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    position: relative;
+    transition: color .15s;
+  }
+  .icon-btn:hover { color: var(--gold-light); }
+  .icon-btn .dot {
+    position: absolute; top: -2px; right: -3px;
+    width: 7px; height: 7px;
+    background: #d44; border-radius: 50%;
+    animation: subtlePulse 2s infinite;
+  }
+  .user-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3d2a5c, #5c3d8a);
+    border: 2px solid var(--gold-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--gold);
+    cursor: pointer;
+    transition: border-color .15s;
+    font-family: 'Cinzel', serif;
+    font-weight: 600;
+  }
+  .user-avatar:hover { border-color: var(--gold); }
+
+  /* ── App Body ── */
+  .app-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: linear-gradient(180deg, #0e0918, #12091c);
+    border-right: 1px solid var(--gold-faint);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(230,184,0,.2); border-radius: 2px; }
+
+  .sidebar-section-title {
+    padding: 16px 16px 6px;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    color: var(--gold-dim);
+    font-weight: 600;
+  }
+
+  /* Location tree */
+  .tree { padding: 4px 8px 16px; }
+  .tree-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    transition: background .15s, color .15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    position: relative;
+  }
+  .tree-item:hover { background: rgba(255,255,255,.04); color: var(--text-primary); }
+  .tree-item.active {
+    background: rgba(230,184,0,.1);
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .tree-item.active::before {
+    content: '';
+    position: absolute; left: 0; top: 20%; bottom: 20%;
+    width: 2px; background: var(--gold);
+    border-radius: 1px;
+  }
+  .tree-toggle {
+    font-size: 9px;
+    color: var(--text-dim);
+    width: 12px;
+    flex-shrink: 0;
+    transition: transform .2s;
+  }
+  .tree-toggle.open { transform: rotate(90deg); }
+  .tree-indent-1 { padding-left: 20px; }
+  .tree-indent-2 { padding-left: 36px; }
+  .tree-indent-3 { padding-left: 52px; }
+  .tree-type-badge {
+    font-size: 8.5px;
+    color: var(--text-dim);
+    background: rgba(255,255,255,.04);
+    border-radius: 3px;
+    padding: 1px 4px;
+    margin-left: auto;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .tree-children { display: block; }
+  .tree-children.collapsed { display: none; }
+
+  /* Sidebar divider */
+  .sidebar-divider {
+    height: 1px;
+    background: var(--gold-faint);
+    margin: 8px 12px;
+  }
+
+  /* ── Main Content ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-deepest);
+  }
+
+  /* Breadcrumb */
+  .breadcrumb-bar {
+    padding: 12px 28px;
+    background: linear-gradient(90deg, rgba(21,13,26,.9), rgba(15,10,20,.8));
+    border-bottom: 1px solid var(--gold-faint);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .bc-link {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color .15s;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .bc-link:hover { color: var(--gold-light); }
+  .bc-sep {
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+  .bc-current {
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 600;
+    font-family: 'Cinzel', serif;
+  }
+  .bc-icon {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-right: 6px;
+  }
+
+  /* Scrollable content area */
+  .content-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px 32px;
+  }
+  .content-scroll::-webkit-scrollbar { width: 5px; }
+  .content-scroll::-webkit-scrollbar-track { background: transparent; }
+  .content-scroll::-webkit-scrollbar-thumb { background: rgba(230,184,0,.18); border-radius: 3px; }
+
+  /* ── Location Hero Card ── */
+  .location-card {
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .location-banner {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    position: relative;
+  }
+  .location-banner-wrap {
+    position: relative;
+    height: 180px;
+    overflow: hidden;
+  }
+  .location-banner-wrap::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to bottom,
+      transparent 30%,
+      rgba(15,10,20,.7) 80%,
+      rgba(15,10,20,.95) 100%
+    );
+  }
+  .location-banner-label {
+    position: absolute;
+    bottom: 14px; left: 22px;
+    z-index: 2;
+  }
+  .location-type-tag {
+    display: inline-block;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold);
+    background: rgba(230,184,0,.12);
+    border: 1px solid rgba(230,184,0,.25);
+    border-radius: 3px;
+    padding: 2px 8px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .location-title {
+    font-family: 'Cinzel', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-shadow: 0 2px 12px rgba(0,0,0,.8);
+  }
+  .location-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+  }
+
+  .location-body { padding: 20px 22px; }
+
+  .location-desc {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.75;
+    margin-bottom: 18px;
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: flex;
+    gap: 0;
+    border: var(--card-border);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .stat-cell {
+    flex: 1;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: rgba(255,255,255,.02);
+  }
+  .stat-cell + .stat-cell {
+    border-left: 1px solid var(--gold-faint);
+  }
+  .stat-label {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+  .stat-value {
+    font-size: 13.5px;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+  .stat-icon {
+    font-size: 11px;
+    color: var(--gold);
+    margin-right: 5px;
+  }
+
+  /* ── Section Headings ── */
+  .section-heading {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .section-heading::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(230,184,0,.2), transparent);
+  }
+
+  /* ── Sub-locations ── */
+  .subloc-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+
+  .subloc-card {
+    background: linear-gradient(145deg, rgba(30,20,40,.8), rgba(20,13,28,.9));
+    border: 1px solid var(--gold-faint);
+    border-radius: 7px;
+    overflow: hidden;
+    transition: border-color .2s, box-shadow .2s;
+    cursor: pointer;
+  }
+  .subloc-card:hover {
+    border-color: rgba(230,184,0,.3);
+    box-shadow: 0 2px 16px rgba(230,184,0,.08);
+  }
+  .subloc-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  .subloc-icon {
+    font-size: 16px;
+    color: var(--gold);
+    width: 24px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .subloc-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    flex: 1;
+  }
+  .subloc-status {
+    font-size: 9.5px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+  .status-active {
+    color: #4ecf8a;
+    background: rgba(78,207,138,.12);
+    border: 1px solid rgba(78,207,138,.25);
+  }
+  .status-neutral {
+    color: var(--text-secondary);
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+  }
+  .subloc-toggle-icon {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-left: 8px;
+    transition: transform .2s;
+  }
+  .subloc-toggle-icon.open { transform: rotate(180deg); }
+  .subloc-body {
+    padding: 0 16px 12px 52px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    display: none;
+    line-height: 1.6;
+  }
+  .subloc-body.open { display: flex; align-items: center; justify-content: space-between; }
+  .view-link {
+    font-size: 12px;
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 500;
+    white-space: nowrap;
+    margin-left: 12px;
+    transition: color .15s;
+  }
+  .view-link:hover { color: var(--gold-light); text-decoration: underline; }
+
+  /* ── NPC Cards ── */
+  .npc-scroll-wrap {
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+  }
+  .npc-scroll-wrap::-webkit-scrollbar { height: 4px; }
+  .npc-scroll-wrap::-webkit-scrollbar-track { background: transparent; }
+  .npc-scroll-wrap::-webkit-scrollbar-thumb { background: rgba(230,184,0,.2); border-radius: 2px; }
+
+  .npc-row {
+    display: flex;
+    gap: 14px;
+    min-width: max-content;
+  }
+  .npc-card {
+    width: 154px;
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: 9px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .2s, box-shadow .2s, transform .15s;
+    flex-shrink: 0;
+  }
+  .npc-card:hover {
+    border-color: rgba(230,184,0,.4);
+    box-shadow: 0 0 20px rgba(230,184,0,.15);
+    transform: translateY(-2px);
+  }
+  .npc-portrait {
+    width: 100%; height: 110px;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+  }
+  .npc-portrait-placeholder {
+    width: 100%; height: 110px;
+    background: linear-gradient(145deg, #2a1a3e, #1e1030);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    color: rgba(230,184,0,.3);
+  }
+  .npc-info { padding: 10px 12px 12px; }
+  .npc-name {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+  .npc-role {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  /* ── Connected Entities ── */
+  .connections-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .connection-card {
+    background: linear-gradient(145deg, rgba(26,16,32,.85), rgba(15,10,20,.9));
+    border: 1px solid var(--gold-faint);
+    border-radius: 8px;
+    padding: 13px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .connection-card:hover {
+    border-color: rgba(230,184,0,.3);
+    box-shadow: 0 2px 12px rgba(230,184,0,.07);
+  }
+  .conn-icon {
+    font-size: 18px;
+    color: var(--gold);
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+  .conn-body { flex: 1; min-width: 0; }
+  .conn-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .conn-type {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .conn-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* ── Contextual Inquiry Panel ── */
+  .inquiry-panel {
+    background: linear-gradient(145deg, rgba(26,16,32,.9), rgba(15,10,20,.95));
+    border: 1px solid var(--gold-faint);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 4px;
+  }
+  .inquiry-header {
+    padding: 14px 18px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--gold-faint);
+  }
+  .inquiry-header-icon {
+    font-size: 14px;
+    color: var(--gold);
+  }
+  .inquiry-title {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .inquiry-body { padding: 16px 18px; }
+
+  .inquiry-msg {
+    margin-bottom: 14px;
+  }
+  .inquiry-msg-q {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(61,42,16,.7), rgba(92,61,20,.5));
+    border: 1px solid rgba(230,184,0,.2);
+    border-radius: 6px 6px 6px 2px;
+    padding: 9px 14px;
+    font-size: 13px;
+    color: var(--text-primary);
+    max-width: 85%;
+    line-height: 1.5;
+    margin-bottom: 10px;
+  }
+  .inquiry-msg-a {
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--gold-faint);
+    border-radius: 2px 6px 6px 6px;
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    max-width: 95%;
+  }
+  .inquiry-cite {
+    display: inline-block;
+    font-size: 10px;
+    color: var(--gold);
+    background: rgba(230,184,0,.1);
+    border: 1px solid rgba(230,184,0,.2);
+    border-radius: 3px;
+    padding: 1px 5px;
+    margin: 0 2px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+
+  .inquiry-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--gold-faint);
+  }
+  .inquiry-input {
+    flex: 1;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(230,184,0,.2);
+    border-radius: 6px;
+    padding: 9px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .inquiry-input::placeholder { color: var(--text-dim); }
+  .inquiry-input:focus { border-color: rgba(230,184,0,.45); }
+  .inquiry-send-btn {
+    background: linear-gradient(135deg, rgba(230,184,0,.2), rgba(230,184,0,.1));
+    border: 1px solid rgba(230,184,0,.35);
+    border-radius: 6px;
+    width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    color: var(--gold);
+    font-size: 14px;
+    transition: background .2s, box-shadow .2s;
+    flex-shrink: 0;
+  }
+  .inquiry-send-btn:hover {
+    background: linear-gradient(135deg, rgba(230,184,0,.35), rgba(230,184,0,.2));
+    box-shadow: 0 0 12px rgba(230,184,0,.2);
+  }
+
+  /* scrollbar global */
+  .content-scroll::-webkit-scrollbar { width: 5px; }
+  .content-scroll::-webkit-scrollbar-track { background: transparent; }
+  .content-scroll::-webkit-scrollbar-thumb { background: rgba(230,184,0,.15); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <span class="brand">DndMaster</span>
+  <span class="brand-sub">Legends of Faltrad</span>
+  <div class="header-divider"></div>
+  <nav class="domain-nav">
+    <a href="#">Characters</a>
+    <a href="#">Sessions</a>
+    <a href="#" class="active"><i class="fa-solid fa-map-location-dot" style="margin-right:5px;font-size:11px;"></i>Locations</a>
+    <a href="#">Factions</a>
+    <a href="#">Lore</a>
+    <a href="#">Items</a>
+  </nav>
+  <div class="header-right">
+    <span class="icon-btn"><i class="fa-solid fa-magnifying-glass"></i></span>
+    <span class="icon-btn"><i class="fa-solid fa-bell"></i><span class="dot"></span></span>
+    <div class="user-avatar">DM</div>
+  </div>
+</header>
+
+<!-- ===== APP BODY ===== -->
+<div class="app-body">
+
+  <!-- ===== SIDEBAR — Location Tree ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-section-title">Location Hierarchy</div>
+    <div class="tree">
+
+      <!-- Faltrad (world) -->
+      <div class="tree-item" onclick="toggleTree('faltrad')">
+        <i class="fa-solid fa-chevron-right tree-toggle open" id="toggle-faltrad"></i>
+        <i class="fa-solid fa-globe" style="font-size:11px;color:var(--gold);"></i>
+        Faltrad
+        <span class="tree-type-badge">world</span>
+      </div>
+      <div id="children-faltrad" class="tree-children">
+
+        <!-- Proloquad (region) -->
+        <div class="tree-item tree-indent-1" onclick="toggleTree('proloquad')">
+          <i class="fa-solid fa-chevron-right tree-toggle open" id="toggle-proloquad"></i>
+          <i class="fa-solid fa-mountain" style="font-size:10px;color:var(--text-secondary);"></i>
+          Proloquad
+          <span class="tree-type-badge">region</span>
+        </div>
+        <div id="children-proloquad" class="tree-children">
+
+          <!-- Carnegie Mellon — ACTIVE -->
+          <div class="tree-item tree-indent-2 active" onclick="toggleTree('carnegie')">
+            <i class="fa-solid fa-chevron-right tree-toggle open" id="toggle-carnegie"></i>
+            <i class="fa-solid fa-city" style="font-size:10px;"></i>
+            Carnegie Mellon
+            <span class="tree-type-badge">city</span>
+          </div>
+          <div id="children-carnegie" class="tree-children">
+            <div class="tree-item tree-indent-3">
+              <i class="fa-solid fa-tower-observation" style="font-size:9px;color:var(--text-dim);"></i>
+              Tower of Azul
+            </div>
+            <div class="tree-item tree-indent-3">
+              <i class="fa-solid fa-store" style="font-size:9px;color:var(--text-dim);"></i>
+              Market District
+            </div>
+            <div class="tree-item tree-indent-3">
+              <i class="fa-solid fa-landmark" style="font-size:9px;color:var(--text-dim);"></i>
+              Mayor's Hall
+            </div>
+            <div class="tree-item tree-indent-3">
+              <i class="fa-solid fa-champagne-glasses" style="font-size:9px;color:var(--text-dim);"></i>
+              Broken Compass Inn
+            </div>
+          </div>
+
+          <div class="tree-item tree-indent-2">
+            <i class="fa-solid fa-chevron-right tree-toggle" style="opacity:0;"></i>
+            <i class="fa-solid fa-fort-awesome" style="font-size:10px;color:var(--text-dim);"></i>
+            Grimwatch Keep
+            <span class="tree-type-badge">keep</span>
+          </div>
+          <div class="tree-item tree-indent-2">
+            <i class="fa-solid fa-chevron-right tree-toggle" style="opacity:0;"></i>
+            <i class="fa-solid fa-mountain-city" style="font-size:10px;color:var(--text-dim);"></i>
+            Strohm-Ziak Heights
+            <span class="tree-type-badge">district</span>
+          </div>
+        </div>
+
+        <!-- The Ashlands -->
+        <div class="tree-item tree-indent-1" onclick="toggleTree('ashlands')">
+          <i class="fa-solid fa-chevron-right tree-toggle" id="toggle-ashlands"></i>
+          <i class="fa-solid fa-fire-flame-curved" style="font-size:10px;color:var(--ember);"></i>
+          The Ashlands
+          <span class="tree-type-badge">region</span>
+        </div>
+        <div id="children-ashlands" class="tree-children collapsed">
+          <div class="tree-item tree-indent-2">
+            <i class="fa-solid fa-chevron-right tree-toggle" style="opacity:0;"></i>
+            <i class="fa-solid fa-skull" style="font-size:9px;color:var(--text-dim);"></i>
+            Cindergate
+          </div>
+          <div class="tree-item tree-indent-2">
+            <i class="fa-solid fa-chevron-right tree-toggle" style="opacity:0;"></i>
+            <i class="fa-solid fa-tent" style="font-size:9px;color:var(--text-dim);"></i>
+            The Ember Wastes
+          </div>
+        </div>
+
+        <!-- Elvish Homeland -->
+        <div class="tree-item tree-indent-1" onclick="toggleTree('elvish')">
+          <i class="fa-solid fa-chevron-right tree-toggle" id="toggle-elvish"></i>
+          <i class="fa-solid fa-tree" style="font-size:10px;color:#4a8a4a;"></i>
+          Elvish Homeland
+          <span class="tree-type-badge">region</span>
+        </div>
+        <div id="children-elvish" class="tree-children collapsed">
+          <div class="tree-item tree-indent-2">
+            <i class="fa-solid fa-chevron-right tree-toggle" style="opacity:0;"></i>
+            <i class="fa-solid fa-leaf" style="font-size:9px;color:var(--text-dim);"></i>
+            Sylvaren
+          </div>
+        </div>
+
+      </div><!-- /children-faltrad -->
+
+    </div><!-- /tree -->
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-title">Quick Filters</div>
+    <div style="padding: 4px 12px 16px; display:flex; flex-direction:column; gap:4px;">
+      <div class="tree-item" style="font-size:12px;">
+        <i class="fa-solid fa-star" style="font-size:10px;color:var(--gold);"></i>
+        Frequently Visited
+      </div>
+      <div class="tree-item" style="font-size:12px;">
+        <i class="fa-solid fa-clock-rotate-left" style="font-size:10px;color:var(--text-dim);"></i>
+        Recent Sessions
+      </div>
+      <div class="tree-item" style="font-size:12px;">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size:10px;color:#c07030;"></i>
+        Active Conflicts
+      </div>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main">
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb-bar fade-in">
+      <i class="fa-solid fa-map bc-icon"></i>
+      <a class="bc-link" href="#">Faltrad</a>
+      <span class="bc-sep"><i class="fa-solid fa-chevron-right" style="font-size:8px;"></i></span>
+      <a class="bc-link" href="#">Proloquad</a>
+      <span class="bc-sep"><i class="fa-solid fa-chevron-right" style="font-size:8px;"></i></span>
+      <span class="bc-current">Carnegie Mellon</span>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="content-scroll">
+
+      <!-- ── Location Hero Card ── -->
+      <div class="location-card fade-in-up d1">
+        <div class="location-banner-wrap">
+          <img
+            src="file:///home/lstory/Desktop/Strohm-Ziak%20Heights.png"
+            alt="Carnegie Mellon"
+            class="location-banner"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          >
+          <div style="display:none; width:100%; height:180px; background:linear-gradient(135deg,#1a0e28,#2a1a3e,#150d1a); align-items:center; justify-content:center; font-size:48px; color:rgba(230,184,0,.2);">
+            <i class="fa-solid fa-city"></i>
+          </div>
+          <div class="location-banner-label">
+            <div class="location-type-tag"><i class="fa-solid fa-city" style="margin-right:5px;"></i>City — Proloquad Region</div>
+            <div class="location-title">Carnegie Mellon</div>
+            <div class="location-subtitle">Major trade city at the crossroads of Proloquad</div>
+          </div>
+        </div>
+
+        <div class="location-body">
+          <p class="location-desc">
+            A bustling trade city in the heart of the Proloquad, Carnegie Mellon sits at the crossroads of three major trade routes. Once known for its prosperous markets and artisan guilds, the city has been disrupted by the party's construction of the Tower of Azul within its walls. Mayor Isabelle struggles to maintain order as magical disturbances from the tower affect daily commerce.
+          </p>
+
+          <div class="stats-row">
+            <div class="stat-cell">
+              <span class="stat-label">First Mentioned</span>
+              <span class="stat-value"><i class="fa-solid fa-book-open stat-icon"></i>Session 4</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Last Visited</span>
+              <span class="stat-value"><i class="fa-solid fa-clock stat-icon"></i>Session 33</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Appearances</span>
+              <span class="stat-value"><i class="fa-solid fa-calendar-check stat-icon"></i>14 sessions</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-label">Status</span>
+              <span class="stat-value" style="color:#4ecf8a;"><i class="fa-solid fa-circle stat-icon" style="color:#4ecf8a;font-size:8px;vertical-align:middle;"></i>Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Sub-locations ── -->
+      <div class="fade-in-up d2">
+        <div class="section-heading">
+          <i class="fa-solid fa-map-pin"></i>
+          Sub-Locations
+        </div>
+        <div class="subloc-list">
+
+          <div class="subloc-card" onclick="toggleSubloc(this)">
+            <div class="subloc-header">
+              <span class="subloc-icon"><i class="fa-solid fa-tower-observation"></i></span>
+              <span class="subloc-name">Tower of Azul</span>
+              <span class="subloc-status status-active">Active Location</span>
+              <i class="fa-solid fa-chevron-down subloc-toggle-icon open"></i>
+            </div>
+            <div class="subloc-body open">
+              <span>A mysterious arcane tower erected by the party. Source of ongoing magical disturbances affecting the city's commerce and daily life.</span>
+              <a href="#" class="view-link">View <i class="fa-solid fa-arrow-right" style="font-size:10px;"></i></a>
+            </div>
+          </div>
+
+          <div class="subloc-card" onclick="toggleSubloc(this)">
+            <div class="subloc-header">
+              <span class="subloc-icon"><i class="fa-solid fa-store"></i></span>
+              <span class="subloc-name">The Market District</span>
+              <span class="subloc-status status-neutral">Commercial</span>
+              <i class="fa-solid fa-chevron-down subloc-toggle-icon"></i>
+            </div>
+            <div class="subloc-body">
+              <span>Central marketplace, disrupted by tower effects. Once the beating heart of Carnegie Mellon's economy.</span>
+              <a href="#" class="view-link">View <i class="fa-solid fa-arrow-right" style="font-size:10px;"></i></a>
+            </div>
+          </div>
+
+          <div class="subloc-card" onclick="toggleSubloc(this)">
+            <div class="subloc-header">
+              <span class="subloc-icon"><i class="fa-solid fa-landmark"></i></span>
+              <span class="subloc-name">Mayor's Hall</span>
+              <span class="subloc-status status-neutral">Government</span>
+              <i class="fa-solid fa-chevron-down subloc-toggle-icon"></i>
+            </div>
+            <div class="subloc-body">
+              <span>Seat of Mayor Isabelle's governance. Where city policy and negotiations with the party have taken place.</span>
+              <a href="#" class="view-link">View <i class="fa-solid fa-arrow-right" style="font-size:10px;"></i></a>
+            </div>
+          </div>
+
+          <div class="subloc-card" onclick="toggleSubloc(this)">
+            <div class="subloc-header">
+              <span class="subloc-icon"><i class="fa-solid fa-champagne-glasses"></i></span>
+              <span class="subloc-name">The Broken Compass Inn</span>
+              <span class="subloc-status status-neutral">Inn &amp; Tavern</span>
+              <i class="fa-solid fa-chevron-down subloc-toggle-icon"></i>
+            </div>
+            <div class="subloc-body">
+              <span>The party's usual lodging in Carnegie Mellon. A well-worn establishment known for its strong ale and discretion.</span>
+              <a href="#" class="view-link">View <i class="fa-solid fa-arrow-right" style="font-size:10px;"></i></a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── NPCs at This Location ── -->
+      <div class="fade-in-up d3">
+        <div class="section-heading">
+          <i class="fa-solid fa-users"></i>
+          NPCs at This Location
+        </div>
+        <div class="npc-scroll-wrap">
+          <div class="npc-row">
+
+            <div class="npc-card">
+              <img
+                src="file:///home/lstory/Desktop/Desktop%20Images/Astara.png"
+                alt="Mayor Isabelle"
+                class="npc-portrait"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              >
+              <div class="npc-portrait-placeholder" style="display:none;"><i class="fa-solid fa-crown"></i></div>
+              <div class="npc-info">
+                <div class="npc-name">Mayor Isabelle</div>
+                <div class="npc-role">Mayor of Carnegie Mellon. Tenuous alliance with the party.</div>
+              </div>
+            </div>
+
+            <div class="npc-card">
+              <div class="npc-portrait-placeholder"><i class="fa-solid fa-hat-wizard"></i></div>
+              <div class="npc-info">
+                <div class="npc-name">Schroding Photons</div>
+                <div class="npc-role">Enigmatic figure connected to the Tower of Azul.</div>
+              </div>
+            </div>
+
+            <div class="npc-card">
+              <div class="npc-portrait-placeholder"><i class="fa-solid fa-coins"></i></div>
+              <div class="npc-info">
+                <div class="npc-name">Guild Master Theron</div>
+                <div class="npc-role">Head of the Merchant Guild, concerned about trade disruption.</div>
+              </div>
+            </div>
+
+            <div class="npc-card" style="border-style:dashed; opacity:.5; cursor:default;">
+              <div class="npc-portrait-placeholder" style="height:110px;"><i class="fa-solid fa-plus" style="font-size:22px;"></i></div>
+              <div class="npc-info">
+                <div class="npc-name" style="color:var(--text-dim);">Add NPC</div>
+                <div class="npc-role">Associate a new character with this location.</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Connected Entities ── -->
+      <div class="fade-in-up d4">
+        <div class="section-heading">
+          <i class="fa-solid fa-diagram-project"></i>
+          Connected Entities
+        </div>
+        <div class="connections-grid">
+
+          <div class="connection-card">
+            <div class="conn-icon"><i class="fa-solid fa-mountain"></i></div>
+            <div class="conn-body">
+              <div class="conn-type">Parent Region</div>
+              <div class="conn-name">Proloquad</div>
+              <div class="conn-desc">The greater region containing Carnegie Mellon and its surrounding territories.</div>
+            </div>
+          </div>
+
+          <div class="connection-card">
+            <div class="conn-icon"><i class="fa-solid fa-circle-nodes"></i></div>
+            <div class="conn-body">
+              <div class="conn-type">Plot Hook</div>
+              <div class="conn-name">The Red Circlet</div>
+              <div class="conn-desc">Clues about the Red Circlet were discovered during the party's time in Carnegie Mellon.</div>
+            </div>
+          </div>
+
+          <div class="connection-card">
+            <div class="conn-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+            <div class="conn-body">
+              <div class="conn-type">Faction</div>
+              <div class="conn-name">Merchant Guild</div>
+              <div class="conn-desc">Primary economic power in the city. Increasingly hostile toward the party's tower.</div>
+            </div>
+          </div>
+
+          <div class="connection-card">
+            <div class="conn-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="conn-body">
+              <div class="conn-type">PC Group</div>
+              <div class="conn-name">The Party</div>
+              <div class="conn-desc">Erected the Tower of Azul within city walls, causing ongoing tensions with local governance.</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── Contextual Inquiry ── -->
+      <div class="inquiry-panel fade-in-up d5">
+        <div class="inquiry-header">
+          <i class="fa-solid fa-comment-dots inquiry-header-icon"></i>
+          <span class="inquiry-title">Ask about Carnegie Mellon</span>
+          <span style="margin-left:auto; font-size:11px; color:var(--text-dim);">Powered by session transcripts</span>
+        </div>
+        <div class="inquiry-body">
+          <div class="inquiry-msg">
+            <div class="inquiry-msg-q">
+              What happened when the party first arrived in Carnegie Mellon?
+            </div>
+            <div class="inquiry-msg-a">
+              The party first arrived in Carnegie Mellon during <span class="inquiry-cite">Session 4</span>, entering through the southern trade road after fleeing the events at Grimwatch. They were immediately struck by the city's scale — the largest settlement they'd encountered in Proloquad. Their initial contact was with a city gate guard who demanded a toll, which Schroding Photons paid without hesitation, raising the party's suspicions. They took rooms at the Broken Compass Inn and the session ended with Mayor Isabelle's courier finding them by nightfall <span class="inquiry-cite">Session 4</span>. The Tower of Azul was not established until <span class="inquiry-cite">Session 17</span>.
+            </div>
+          </div>
+
+          <div class="inquiry-input-row">
+            <input
+              type="text"
+              class="inquiry-input"
+              placeholder="Ask about this location, its NPCs, events, or lore..."
+              value=""
+            >
+            <button class="inquiry-send-btn" title="Send">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content-scroll -->
+  </main>
+
+</div><!-- /app-body -->
+
+<script>
+  // ── Tree expand/collapse ──
+  function toggleTree(id) {
+    const children = document.getElementById('children-' + id);
+    const toggle   = document.getElementById('toggle-' + id);
+    if (!children) return;
+    const collapsed = children.classList.toggle('collapsed');
+    if (toggle) toggle.classList.toggle('open', !collapsed);
+  }
+
+  // ── Sub-location expand/collapse ──
+  function toggleSubloc(card) {
+    const body   = card.querySelector('.subloc-body');
+    const icon   = card.querySelector('.subloc-toggle-icon');
+    const isOpen = body.classList.toggle('open');
+    if (icon) icon.classList.toggle('open', isOpen);
+  }
+
+  // ── Inquiry send (demo) ──
+  document.querySelector('.inquiry-send-btn').addEventListener('click', function() {
+    const input = document.querySelector('.inquiry-input');
+    if (!input.value.trim()) return;
+    // In prototype, just clear
+    input.value = '';
+    input.focus();
+  });
+
+  document.querySelector('.inquiry-input').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') document.querySelector('.inquiry-send-btn').click();
+  });
+</script>
+</body>
+</html>

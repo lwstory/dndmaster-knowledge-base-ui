@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DndMaster — Session Prep</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dragon-dark:  #0f0a14;
+    --dragon-mid:   #1a1020;
+    --dragon-deep:  #150d1a;
+    --gold:         #e6b800;
+    --gold-dim:     rgba(230,184,0,0.3);
+    --gold-faint:   rgba(230,184,0,0.12);
+    --ember:        #c0511a;
+    --ember-glow:   rgba(192,81,26,0.25);
+    --text-primary: #e8e0f0;
+    --text-muted:   #8a7a9a;
+    --card-bg:      linear-gradient(145deg, rgba(26,16,32,0.9), rgba(15,10,20,0.95));
+    --card-border:  1px solid rgba(230,184,0,0.12);
+    --sidebar-w:    340px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--dragon-dark);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(192,81,26,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 80% 80%, rgba(230,184,0,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .cinzel { font-family: 'Cinzel', serif; }
+
+  /* ── Header ─────────────────────────────────────────── */
+  header {
+    background: linear-gradient(90deg, #09060f, #150d1a 40%, #1a1020);
+    border-bottom: 1px solid rgba(230,184,0,0.2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .header-inner {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    width: 34px; height: 34px;
+    background: linear-gradient(135deg, var(--ember), #8b2500);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold);
+    font-size: 16px;
+    box-shadow: 0 0 12px rgba(192,81,26,0.4);
+  }
+  .brand-name {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .brand-campaign {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+  nav { display: flex; gap: 4px; margin-left: auto; align-items: center; }
+  .nav-link {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-link:hover { background: rgba(230,184,0,0.08); color: var(--text-primary); }
+  .nav-link.active {
+    background: rgba(230,184,0,0.12);
+    color: var(--gold);
+    border: 1px solid rgba(230,184,0,0.2);
+  }
+  .nav-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3a1f5a, #1a1020);
+    border: 2px solid rgba(230,184,0,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    color: var(--gold);
+    margin-left: 8px;
+  }
+
+  /* ── Pending Banner ──────────────────────────────────── */
+  .pending-banner {
+    background: linear-gradient(135deg, rgba(192,81,26,0.15), rgba(150,50,10,0.08));
+    border-bottom: 1px solid rgba(192,81,26,0.25);
+    padding: 10px 24px;
+  }
+  .pending-banner-inner {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .pending-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #f0a060;
+  }
+  .pending-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--ember);
+    animation: pendingPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes pendingPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.8); }
+  }
+  .pending-divider { width: 1px; height: 18px; background: rgba(192,81,26,0.3); }
+  .pending-action {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(230,184,0,0.2);
+    background: rgba(230,184,0,0.06);
+    color: var(--gold);
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .pending-action:hover {
+    background: rgba(230,184,0,0.12);
+    border-color: rgba(230,184,0,0.35);
+  }
+
+  /* ── Layout ─────────────────────────────────────────── */
+  .layout {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 1fr var(--sidebar-w);
+    gap: 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .main-col { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+  .sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── Card base ───────────────────────────────────────── */
+  .card {
+    background: var(--card-bg);
+    border: var(--card-border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(230,184,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    flex: 1;
+  }
+  .card-body { padding: 16px 18px; }
+
+  /* ── Plot Thread Table ───────────────────────────────── */
+  .plot-table { width: 100%; border-collapse: collapse; }
+  .plot-table th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(230,184,0,0.1);
+  }
+  .plot-row {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .plot-row:hover { background: rgba(230,184,0,0.04); }
+  .plot-row:last-child { border-bottom: none; }
+  .plot-row td { padding: 11px 12px; font-size: 13px; vertical-align: middle; }
+  .hook-name { font-weight: 500; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+  .hook-expand-icon { color: var(--text-muted); font-size: 10px; transition: transform 0.2s; }
+  .hook-expand-icon.open { transform: rotate(90deg); }
+  .hook-detail {
+    display: none;
+    background: rgba(230,184,0,0.03);
+    border-top: 1px solid rgba(230,184,0,0.08);
+  }
+  .hook-detail.open { display: table-row; }
+  .hook-detail td { padding: 12px 20px 14px; }
+  .hook-detail-inner {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .session-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .entity-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(230,184,0,0.08);
+    border: 1px solid rgba(230,184,0,0.15);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 11px;
+    color: var(--gold);
+    margin: 2px 2px 0 0;
+    cursor: pointer;
+    transition: background 0.15s;
+    text-decoration: none;
+  }
+  .entity-tag:hover { background: rgba(230,184,0,0.14); }
+
+  /* Status badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-active    { background: rgba(180,30,30,0.2); color: #f87171; border: 1px solid rgba(180,30,30,0.3); }
+  .badge-secondary { background: rgba(180,130,0,0.2); color: #fbbf24; border: 1px solid rgba(180,130,0,0.3); }
+  .badge-dormant   { background: rgba(80,80,90,0.2);  color: #9ca3af; border: 1px solid rgba(80,80,90,0.3); }
+  .badge-resolved  { background: rgba(20,120,60,0.2); color: #4ade80; border: 1px solid rgba(20,120,60,0.3); }
+
+  /* Status dropdown */
+  .status-select {
+    background: rgba(15,10,20,0.8);
+    border: 1px solid rgba(230,184,0,0.15);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 11px;
+    padding: 3px 6px;
+    cursor: pointer;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+  }
+  .status-select:focus { border-color: rgba(230,184,0,0.4); }
+
+  /* ── Session Recap ───────────────────────────────────── */
+  .recap-status-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 18px;
+    background: rgba(180,100,0,0.1);
+    border-bottom: 1px solid rgba(192,81,26,0.2);
+    font-size: 12px;
+    color: #f0a060;
+  }
+  .recap-textarea {
+    width: 100%;
+    background: rgba(15,10,20,0.6);
+    border: 1px solid rgba(230,184,0,0.12);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.7;
+    padding: 14px 16px;
+    resize: vertical;
+    min-height: 180px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .recap-textarea:focus { border-color: rgba(230,184,0,0.3); }
+  .recap-original {
+    display: none;
+    background: rgba(30,15,10,0.5);
+    border: 1px solid rgba(192,81,26,0.15);
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    margin-top: 12px;
+    font-style: italic;
+  }
+  .recap-original.open { display: block; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, #c49a00, #e6b800);
+    color: #0f0a14;
+    font-weight: 600;
+    box-shadow: 0 0 12px rgba(230,184,0,0.25);
+  }
+  .btn-gold:hover { box-shadow: 0 0 20px rgba(230,184,0,0.4); transform: translateY(-1px); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.09); color: var(--text-primary); }
+  .btn-danger {
+    background: rgba(150,30,30,0.15);
+    color: #f87171;
+    border: 1px solid rgba(150,30,30,0.25);
+  }
+  .btn-danger:hover { background: rgba(150,30,30,0.25); }
+  .toggle-row {
+    display: flex; align-items: center; gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    margin-top: 14px;
+  }
+  .toggle {
+    position: relative;
+    width: 34px; height: 18px;
+    cursor: pointer;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.1);
+    border-radius: 18px;
+    transition: background 0.2s;
+  }
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 12px; height: 12px;
+    left: 3px; top: 3px;
+    background: #666;
+    border-radius: 50%;
+    transition: transform 0.2s, background 0.2s;
+  }
+  .toggle input:checked + .toggle-slider { background: rgba(230,184,0,0.3); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(16px); background: var(--gold); }
+
+  /* ── Fact Corrections ────────────────────────────────── */
+  .fact-item {
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .fact-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .fact-provenance {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 1px dotted rgba(230,184,0,0.3);
+    margin-top: 6px;
+  }
+  .fact-provenance:hover { color: var(--gold); }
+  .fact-old {
+    font-size: 12px;
+    color: #f87171;
+    text-decoration: line-through;
+    background: rgba(180,30,30,0.08);
+    padding: 6px 10px;
+    border-radius: 4px;
+    border-left: 2px solid rgba(180,30,30,0.4);
+  }
+  .fact-new {
+    font-size: 12px;
+    color: #86efac;
+    background: rgba(20,120,60,0.08);
+    padding: 6px 10px;
+    border-radius: 4px;
+    border-left: 2px solid rgba(20,120,60,0.4);
+    margin-top: 6px;
+  }
+  .fact-injected {
+    font-size: 13px;
+    color: var(--gold);
+    background: rgba(230,184,0,0.06);
+    padding: 8px 12px;
+    border-radius: 5px;
+    border: 1px solid rgba(230,184,0,0.15);
+  }
+  .fact-meta {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .fact-type-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .fact-type-correction { background: rgba(180,30,30,0.15); color: #f87171; }
+  .fact-type-injected   { background: rgba(230,184,0,0.12); color: var(--gold); }
+  .fact-timestamp { font-size: 11px; color: var(--text-muted); }
+
+  /* ── Inquiry Sidebar ─────────────────────────────────── */
+  .inquiry-chat {
+    display: flex;
+    flex-direction: column;
+    height: 500px;
+  }
+  .inquiry-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .inquiry-messages::-webkit-scrollbar { width: 4px; }
+  .inquiry-messages::-webkit-scrollbar-track { background: transparent; }
+  .inquiry-messages::-webkit-scrollbar-thumb { background: rgba(230,184,0,0.2); border-radius: 4px; }
+  .msg-user {
+    align-self: flex-end;
+    max-width: 85%;
+    background: linear-gradient(135deg, rgba(120,80,0,0.3), rgba(80,50,0,0.2));
+    border: 1px solid rgba(230,184,0,0.2);
+    border-radius: 10px 10px 2px 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+  .msg-ai {
+    align-self: flex-start;
+    max-width: 95%;
+    background: linear-gradient(135deg, rgba(26,16,32,0.9), rgba(15,10,20,0.8));
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px 10px 10px 2px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .msg-ai-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .citation {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: rgba(230,184,0,0.08);
+    border: 1px solid rgba(230,184,0,0.15);
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-size: 10px;
+    color: var(--gold);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .citation:hover { background: rgba(230,184,0,0.15); }
+  .inquiry-input-area {
+    padding: 12px 14px;
+    border-top: 1px solid rgba(230,184,0,0.1);
+    display: flex; gap: 8px; align-items: flex-end;
+  }
+  .inquiry-input {
+    flex: 1;
+    background: rgba(15,10,20,0.7);
+    border: 1px solid rgba(230,184,0,0.15);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: 'Inter', sans-serif;
+    padding: 8px 12px;
+    resize: none;
+    outline: none;
+    min-height: 38px;
+    max-height: 100px;
+    line-height: 1.5;
+    transition: border-color 0.2s;
+  }
+  .inquiry-input:focus { border-color: rgba(230,184,0,0.35); }
+  .inquiry-send {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, #c49a00, #e6b800);
+    border: none;
+    border-radius: 6px;
+    color: #0f0a14;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .inquiry-send:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(230,184,0,0.3); }
+
+  /* ── Quick Stats sidebar card ────────────────────────── */
+  .stat-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 13px;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--text-muted); }
+  .stat-value { color: var(--text-primary); font-weight: 500; }
+  .stat-value.gold { color: var(--gold); }
+
+  /* ── Animations ─────────────────────────────────────── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeInUp 0.4s ease both; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+
+  /* ── Misc ─────────────────────────────────────────────── */
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .icon-gold { color: var(--gold); }
+  .icon-ember { color: var(--ember); }
+  .icon-muted { color: var(--text-muted); }
+  .divider-gold { border: none; border-top: 1px solid rgba(230,184,0,0.1); margin: 0; }
+
+  /* Tooltip-style provenance popup */
+  .provenance-popup {
+    display: none;
+    position: fixed;
+    z-index: 500;
+    background: linear-gradient(145deg, #1a1020, #0f0a14);
+    border: 1px solid rgba(230,184,0,0.25);
+    border-radius: 8px;
+    padding: 12px 16px;
+    max-width: 320px;
+    font-size: 12px;
+    line-height: 1.6;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    color: var(--text-primary);
+  }
+  .provenance-popup.open { display: block; }
+  .provenance-source-text {
+    color: var(--text-muted);
+    font-style: italic;
+    border-left: 2px solid rgba(230,184,0,0.3);
+    padding-left: 8px;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     HEADER
+══════════════════════════════════════════════════════ -->
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo"><i class="fa-solid fa-dragon"></i></div>
+      <div>
+        <div class="brand-name">DndMaster</div>
+        <div class="brand-campaign">Legends of Faltrad</div>
+      </div>
+    </div>
+    <nav>
+      <a href="index.html" class="nav-link"><i class="fa-solid fa-magnifying-glass"></i> Discover</a>
+      <a href="#" class="nav-link"><i class="fa-solid fa-book-open"></i> Campaign</a>
+      <a href="#" class="nav-link"><i class="fa-solid fa-users"></i> Party</a>
+      <a href="dm-prep.html" class="nav-link active"><i class="fa-solid fa-scroll"></i> Session Prep</a>
+      <a href="#" class="nav-link"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+      <div class="nav-avatar"><i class="fa-solid fa-user"></i></div>
+    </nav>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════
+     PENDING TASKS BANNER
+══════════════════════════════════════════════════════ -->
+<div class="pending-banner">
+  <div class="pending-banner-inner">
+    <div class="pending-label">
+      <div class="pending-dot"></div>
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      3 items need your attention
+    </div>
+    <div class="pending-divider"></div>
+    <a href="#canonical-section" class="pending-action">
+      <i class="fa-solid fa-signature"></i>
+      5 canonical names pending
+    </a>
+    <a href="#facts-section" class="pending-action">
+      <i class="fa-solid fa-check-double"></i>
+      8 facts awaiting review
+    </a>
+    <a href="#recap-section" class="pending-action">
+      <i class="fa-solid fa-file-pen"></i>
+      1 session recap ready for editing
+    </a>
+    <div style="margin-left: auto; font-size: 11px; color: var(--text-muted);">
+      Last sync: 4 minutes ago &nbsp;·&nbsp; Session 33 active
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     MAIN LAYOUT
+══════════════════════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ── MAIN COLUMN ─────────────────────────────────── -->
+  <div class="main-col">
+
+    <!-- Page Title -->
+    <div class="fade-up" style="display:flex; align-items:center; gap:16px; justify-content:space-between;">
+      <div>
+        <h1 class="cinzel" style="font-size:22px; color:var(--gold); font-weight:700; letter-spacing:0.05em;">Session Prep</h1>
+        <div style="font-size:13px; color:var(--text-muted); margin-top:3px;">
+          <i class="fa-solid fa-calendar-days icon-gold" style="font-size:11px;"></i>
+          &nbsp;Session 34 &mdash; Preparing for next Sunday
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-ghost"><i class="fa-solid fa-wand-magic-sparkles"></i> AI Suggestions</button>
+        <button class="btn btn-gold"><i class="fa-solid fa-play"></i> Start Session 34</button>
+      </div>
+    </div>
+
+    <!-- ── PLOT THREAD TRACKER ──────────────────────── -->
+    <div class="card fade-up delay-1" id="plot-section">
+      <div class="card-header">
+        <i class="fa-solid fa-network-wired icon-gold"></i>
+        <span class="card-title">Plot Thread Tracker</span>
+        <span style="font-size:11px; color:var(--text-muted);">6 threads &mdash; 3 active, 1 dormant, 1 secondary, 1 resolved</span>
+        <button class="btn btn-ghost" style="padding:4px 10px; font-size:11px; margin-left:8px;">
+          <i class="fa-solid fa-plus"></i> Add Thread
+        </button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="plot-table">
+          <thead>
+            <tr>
+              <th style="width:28%;">Hook</th>
+              <th style="width:14%;">Status</th>
+              <th style="width:12%;">Introduced</th>
+              <th style="width:12%;">Last Active</th>
+              <th>Connected Entities</th>
+              <th style="width:110px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <!-- Row 1: Red Circlet -->
+            <tr class="plot-row" onclick="toggleHook(this, 'hook1')">
+              <td>
+                <div class="hook-name">
+                  <i class="fa-solid fa-chevron-right hook-expand-icon" id="chevron-hook1"></i>
+                  The Red Circlet Mystery
+                </div>
+              </td>
+              <td><span class="badge badge-active"><span style="color:#f87171;">&#9679;</span> Active</span></td>
+              <td><span class="session-tag">Session 12</span></td>
+              <td><span class="session-tag">Session 33</span></td>
+              <td>
+                <a class="entity-tag" href="#">Devrone</a>
+                <a class="entity-tag" href="#">Grimwatch Keep</a>
+              </td>
+              <td onclick="event.stopPropagation()">
+                <select class="status-select" onchange="updateBadge(this, 0)">
+                  <option value="active" selected>Active</option>
+                  <option value="secondary">Secondary</option>
+                  <option value="dormant">Dormant</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+              </td>
+            </tr>
+            <tr class="hook-detail" id="hook1">
+              <td colspan="6">
+                <div class="hook-detail-inner">
+                  <strong style="color:var(--gold);">Summary:</strong> The party first encountered the Red Circlet in Session 12, when Devrone revealed a vision of its power while fleeing Grimwatch Keep. The artifact has since appeared in cryptic references across multiple sessions, most recently discovered as a clue in the Sunken Library basement during Session 33. Its true nature and current wielder remain unknown.
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 2: Pale Covenant -->
+            <tr class="plot-row" onclick="toggleHook(this, 'hook2')">
+              <td>
+                <div class="hook-name">
+                  <i class="fa-solid fa-chevron-right hook-expand-icon" id="chevron-hook2"></i>
+                  The Pale Covenant's Pursuit
+                </div>
+              </td>
+              <td><span class="badge badge-active"><span style="color:#f87171;">&#9679;</span> Active</span></td>
+              <td><span class="session-tag">Session 20</span></td>
+              <td><span class="session-tag">Session 32</span></td>
+              <td>
+                <a class="entity-tag" href="#">Pale Covenant</a>
+                <a class="entity-tag" href="#">Thoradin</a>
+              </td>
+              <td onclick="event.stopPropagation()">
+                <select class="status-select" onchange="updateBadge(this, 1)">
+                  <option value="active" selected>Active</option>
+                  <option value="secondary">Secondary</option>
+                  <option value="dormant">Dormant</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+              </td>
+            </tr>
+            <tr class="hook-detail" id="hook2">
+              <td colspan="6">
+                <div class="hook-detail-inner">
+                  <strong style="color:var(--gold);">Summary:</strong> The Pale Covenant, a secretive order of undead hunters, began tracking the party after Thoradin's resurrection in Session 20. They believe the party harbors a corruption that endangers the living world. Their agents have been spotted twice in Faltrad — most recently near the docks in Session 32.
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 3: Thalorien Quest -->
+            <tr class="plot-row" onclick="toggleHook(this, 'hook3')">
+              <td>
+                <div class="hook-name">
+                  <i class="fa-solid fa-chevron-right hook-expand-icon" id="chevron-hook3"></i>
+                  Thalorien's Personal Quest
+                </div>
+              </td>
+              <td><span class="badge badge-secondary"><span style="color:#fbbf24;">&#9679;</span> Active</span></td>
+              <td><span class="session-tag">Session 25</span></td>
+              <td><span class="session-tag">Session 30</span></td>
+              <td>
+                <a class="entity-tag" href="#">Thalorien</a>
+                <a class="entity-tag" href="#">Elvish Homeland</a>
+              </td>
+              <td onclick="event.stopPropagation()">
+                <select class="status-select" onchange="updateBadge(this, 2)">
+                  <option value="active">Active</option>
+                  <option value="secondary" selected>Secondary</option>
+                  <option value="dormant">Dormant</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+              </td>
+            </tr>
+            <tr class="hook-detail" id="hook3">
+              <td colspan="6">
+                <div class="hook-detail-inner">
+                  <strong style="color:var(--gold);">Summary:</strong> Thalorien seeks to uncover the fate of the Elvish Homeland, believed destroyed during the Grand War. She received a fragment of a map in Session 25 and has been gathering information quietly. This thread has not advanced recently but remains emotionally significant to the character.
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 4: Tower of Azul -->
+            <tr class="plot-row" onclick="toggleHook(this, 'hook4')">
+              <td>
+                <div class="hook-name">
+                  <i class="fa-solid fa-chevron-right hook-expand-icon" id="chevron-hook4"></i>
+                  Tower of Azul Investigation
+                </div>
+              </td>
+              <td><span class="badge badge-active"><span style="color:#f87171;">&#9679;</span> Active</span></td>
+              <td><span class="session-tag">Session 28</span></td>
+              <td><span class="session-tag">Session 33</span></td>
+              <td>
+                <a class="entity-tag" href="#">Tower of Azul</a>
+                <a class="entity-tag" href="#">Mayor Isabelle</a>
+                <a class="entity-tag" href="#">Carnegie Mellon</a>
+              </td>
+              <td onclick="event.stopPropagation()">
+                <select class="status-select" onchange="updateBadge(this, 3)">
+                  <option value="active" selected>Active</option>
+                  <option value="secondary">Secondary</option>
+                  <option value="dormant">Dormant</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+              </td>
+            </tr>
+            <tr class="hook-detail" id="hook4">
+              <td colspan="6">
+                <div class="hook-detail-inner">
+                  <strong style="color:var(--gold);">Summary:</strong> The party has been investigating disappearances linked to the Tower of Azul. In Session 33 they confronted Mayor Isabelle and discovered she has been meeting secretly with Carnegie Mellon, the tower's former archivist. A hidden passage in the mayor's cellar suggests direct access to the tower's lower levels.
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 5: Merchant Guild's Debt -->
+            <tr class="plot-row" onclick="toggleHook(this, 'hook5')">
+              <td>
+                <div class="hook-name">
+                  <i class="fa-solid fa-chevron-right hook-expand-icon" id="chevron-hook5"></i>
+                  The Merchant Guild's Debt
+                </div>
+              </td>
+              <td><span class="badge badge-dormant"><span style="color:#9ca3af;">&#9679;</span> Dormant</span></td>
+              <td><span class="session-tag">Session 15</span></td>
+              <td><span class="session-tag">Session 22</span></td>
+              <td>
+                <a class="entity-tag" href="#">Merchant Guild</a>
+              </td>
+              <td onclick="event.stopPropagation()">
+                <select class="status-select" onchange="updateBadge(this, 4)">
+                  <option value="active">Active</option>
+                  <option value="secondary">Secondary</option>
+                  <option value="dormant" selected>Dormant</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+              </td>
+            </tr>
+            <tr class="hook-detail" id="hook5">
+              <td colspan="6">
+                <div class="hook-detail-inner">
+                  <strong style="color:var(--gold);">Summary:</strong> The party took a significant loan from the Merchant Guild in Session 15 to fund supplies for the Grimwatch expedition. The debt was never fully repaid. The Guild has not pressed the matter since Session 22, but their patience is not infinite — and interest accrues.
+                </div>
+              </td>
+            </tr>
+
+            <!-- Row 6: Dragon of Strohm-Ziak -->
+            <tr class="plot-row" onclick="toggleHook(this, 'hook6')">
+              <td>
+                <div class="hook-name">
+                  <i class="fa-solid fa-chevron-right hook-expand-icon" id="chevron-hook6"></i>
+                  Dragon of Strohm-Ziak
+                </div>
+              </td>
+              <td><span class="badge badge-resolved"><span style="color:#4ade80;">&#10003;</span> Resolved</span></td>
+              <td><span class="session-tag">Session 8</span></td>
+              <td><span class="session-tag">Session 26</span></td>
+              <td>
+                <a class="entity-tag" href="#">Dragon</a>
+                <a class="entity-tag" href="#">Strohm-Ziak Heights</a>
+              </td>
+              <td onclick="event.stopPropagation()">
+                <select class="status-select" onchange="updateBadge(this, 5)">
+                  <option value="active">Active</option>
+                  <option value="secondary">Secondary</option>
+                  <option value="dormant">Dormant</option>
+                  <option value="resolved" selected>Resolved</option>
+                </select>
+              </td>
+            </tr>
+            <tr class="hook-detail" id="hook6">
+              <td colspan="6">
+                <div class="hook-detail-inner">
+                  <strong style="color:var(--gold);">Summary:</strong> The young black dragon Varrethix terrorized Strohm-Ziak Heights from Session 8 through 26. The party negotiated a diplomatic solution — Varrethix agreed to relocate to the Ashen Wastes in exchange for tribute rights along the eastern trade road. The Heights have been peaceful since.
+                </div>
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── SESSION RECAP EDITOR ─────────────────────── -->
+    <div class="card fade-up delay-2" id="recap-section">
+      <div class="card-header">
+        <i class="fa-solid fa-file-pen icon-gold"></i>
+        <span class="card-title">Session 33 Recap — Draft</span>
+        <span style="font-size:11px; color:var(--text-muted); margin-left:auto;">Auto-saved 12:04 PM</span>
+      </div>
+      <div class="recap-status-bar">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <strong>Unpublished</strong> &mdash; Players cannot see this yet
+      </div>
+      <div class="card-body">
+        <textarea class="recap-textarea" id="recap-text">The party arrived in Faltrad at dawn, weary from their journey through the Thornwood. Their first order of business: the Tower of Azul, which had loomed on the horizon for days. After a tense exchange with the harbor master (who proved more cooperative once Malvictus demonstrated his... credentials), the group secured lodgings at the Saltspire Inn and began their inquiries.
+
+The confrontation with Mayor Isabelle proved to be the session's turning point. What began as a diplomatic meeting in her chambers devolved into accusations and half-truths. Isabelle admitted to meeting with Carnegie Mellon but insisted her involvement with the Tower was "purely administrative." The party wasn't convinced — and Thalorien's detect thoughts confirmed she was hiding something about the tower's lower levels.
+
+The discovery of the hidden passage in the mayor's cellar opened more questions than it answered. Beyond the iron door, a staircase descended into darkness, and at the bottom: a small chamber with a stone pedestal bearing the unmistakable imprint of a circular artifact. Carved into the pedestal's base, barely visible beneath decades of grime, were the words "Bearer of the Crimson Light." The Red Circlet was here — or had been, very recently.
+
+The session ended with the party camped outside the tower's outer wall, having sent word to their contact in the Pale Hand. Whether that message reaches the right hands before morning is another question entirely.</textarea>
+
+        <div style="margin-top: 14px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-ghost"><i class="fa-solid fa-floppy-disk"></i> Save Draft</button>
+          <button class="btn btn-gold"><i class="fa-solid fa-eye"></i> Publish to Players</button>
+          <button class="btn btn-danger" style="margin-left:auto;"><i class="fa-solid fa-trash-can"></i> Discard Changes</button>
+        </div>
+
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="show-original" onchange="toggleOriginal()">
+            <span class="toggle-slider"></span>
+          </label>
+          <span style="font-size:12px; color:var(--text-muted);">Show original AI-generated version</span>
+        </div>
+
+        <div class="recap-original" id="recap-original">
+          <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px; font-style:normal; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;">
+            <i class="fa-solid fa-wand-magic-sparkles icon-gold"></i> &nbsp;Original AI Draft
+          </div>
+          Session 33 commenced with the party's arrival at the port city of Faltrad following their journey through the Thornwood region. The characters sought information regarding the Tower of Azul, a location of significant plot relevance. An interaction with the harbor master yielded lodgings at the Saltspire Inn. Subsequently, the party convened with Mayor Isabelle in an official capacity. The mayor acknowledged contact with Carnegie Mellon but denied substantive involvement with the tower. A Detect Thoughts spell was cast. A concealed passage was found in the mayoral cellar, leading to a chamber containing a pedestal with circular artifact markings and an inscription referencing "Crimson Light." The session concluded with the party establishing a perimeter near the Tower of Azul and dispatching correspondence to a contact.
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FACT CORRECTIONS ─────────────────────────── -->
+    <div class="card fade-up delay-3" id="facts-section">
+      <div class="card-header">
+        <i class="fa-solid fa-check-double icon-gold"></i>
+        <span class="card-title">Recent Corrections</span>
+        <button class="btn btn-ghost" style="padding:4px 10px; font-size:11px; margin-left:auto;">
+          <i class="fa-solid fa-list"></i> View All 8 Pending
+        </button>
+      </div>
+      <div class="card-body" style="padding-top:8px;">
+
+        <!-- Correction 1 -->
+        <div class="fact-item">
+          <div class="fact-meta">
+            <span class="fact-type-badge fact-type-correction"><i class="fa-solid fa-pen-to-square"></i> &nbsp;Correction</span>
+            <span class="fact-timestamp"><i class="fa-regular fa-clock"></i> &nbsp;Apr 6, 2026 &mdash; 11:32 PM &mdash; corrected by DM</span>
+          </div>
+          <div class="fact-old">
+            "Thalorien attacked the town guard at the gate"
+          </div>
+          <div class="fact-new">
+            "Malvictus attacked the town guard at the gate"
+          </div>
+          <div>
+            <span class="fact-provenance" onclick="showProvenance(event, 'prov1')">
+              <i class="fa-solid fa-book"></i> Source: Session 33 Transcript, 01:14:22
+            </span>
+          </div>
+        </div>
+
+        <!-- Injected Fact -->
+        <div class="fact-item" id="canonical-section">
+          <div class="fact-meta">
+            <span class="fact-type-badge fact-type-injected"><i class="fa-solid fa-lock"></i> &nbsp;DM Injected</span>
+            <span class="fact-timestamp"><i class="fa-regular fa-clock"></i> &nbsp;Apr 6, 2026 &mdash; 11:58 PM &mdash; injected by DM</span>
+            <span style="margin-left:auto; display:inline-flex; align-items:center; gap:4px; font-size:11px; color:var(--text-muted);">
+              <i class="fa-solid fa-eye-slash"></i> DM-only visibility
+            </span>
+          </div>
+          <div class="fact-injected">
+            <i class="fa-solid fa-lock" style="color:var(--gold); font-size:11px;"></i>
+            &nbsp;"The Red Circlet was last seen in the Sunken Library basement"
+          </div>
+          <div style="margin-top:8px;">
+            <span style="font-size:11px; color:var(--text-muted);">Marked as authoritative. Will override AI inferences. Not visible to players.</span>
+          </div>
+          <div>
+            <span class="fact-provenance" onclick="showProvenance(event, 'prov2')">
+              <i class="fa-solid fa-user-shield"></i> DM-authored &mdash; no source text
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end main-col -->
+
+  <!-- ── SIDEBAR ──────────────────────────────────────── -->
+  <div class="sidebar">
+
+    <!-- Session Stats -->
+    <div class="card fade-up delay-1">
+      <div class="card-header">
+        <i class="fa-solid fa-chart-bar icon-gold"></i>
+        <span class="card-title">Campaign at a Glance</span>
+      </div>
+      <div class="card-body" style="padding-top:8px; padding-bottom:8px;">
+        <div class="stat-row">
+          <span class="stat-label">Sessions Played</span>
+          <span class="stat-value gold">33</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Active Threads</span>
+          <span class="stat-value">4</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Named Entities</span>
+          <span class="stat-value">214</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Canonical Facts</span>
+          <span class="stat-value">1,847</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Pending Review</span>
+          <span class="stat-value" style="color:#f87171;">8</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Next Session</span>
+          <span class="stat-value" style="font-size:12px;">Apr 13, 2026</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inquiry Panel -->
+    <div class="card fade-up delay-2">
+      <div class="card-header">
+        <i class="fa-solid fa-comment-dots icon-gold"></i>
+        <span class="card-title">Campaign Inquiry</span>
+        <span style="font-size:11px; color:var(--text-muted);">DM only</span>
+      </div>
+      <div class="inquiry-chat">
+        <div class="inquiry-messages" id="inquiry-msgs">
+
+          <!-- Pre-populated user message -->
+          <div class="msg-user">
+            What does the party know about the Red Circlet?
+          </div>
+
+          <!-- AI response with citations -->
+          <div class="msg-ai">
+            <div class="msg-ai-label">
+              <i class="fa-solid fa-wand-magic-sparkles icon-gold" style="font-size:10px;"></i>
+              Campaign AI &mdash; Session 33 context
+            </div>
+            The party has pieced together a fragmented picture of the Red Circlet across several sessions.<br><br>
+
+            <strong style="color:var(--text-primary);">What they know:</strong><br>
+            &bull; It is an artifact of significant power, first mentioned by Devrone in a vision <span class="citation" title="Session 12, 0:34:11">[S12]</span><br>
+            &bull; It is associated with "crimson light" and some form of mind influence <span class="citation" title="Session 19, 1:02:45">[S19]</span><br>
+            &bull; The pedestal in the mayor's cellar bore its impression — they know it was recently removed <span class="citation" title="Session 33, 2:11:08">[S33]</span><br><br>
+
+            <strong style="color:var(--text-primary);">What they don't know:</strong><br>
+            &bull; Its current location (DM-injected: Sunken Library basement — <i>not revealed</i>)<br>
+            &bull; Who controls it now or their motive<br>
+            &bull; Its connection to the Pale Covenant<br><br>
+
+            <span style="color:var(--text-muted); font-size:11px;">
+              <i class="fa-solid fa-circle-info"></i>
+              &nbsp;Thalorien has the most knowledge; Malvictus has expressed suspicion about its origin.
+            </span>
+          </div>
+
+          <!-- Follow-up user message -->
+          <div class="msg-user">
+            Which NPCs have mentioned it by name?
+          </div>
+
+          <!-- Follow-up AI response -->
+          <div class="msg-ai">
+            <div class="msg-ai-label">
+              <i class="fa-solid fa-wand-magic-sparkles icon-gold" style="font-size:10px;"></i>
+              Campaign AI
+            </div>
+            Three NPCs have named it directly:<br><br>
+            &bull; <strong>Devrone</strong> &mdash; called it "the Crimson Crown" in a prophetic vision <span class="citation" title="Session 12, 0:34:11">[S12]</span><br>
+            &bull; <strong>Carnegie Mellon</strong> &mdash; referenced it obliquely as "the binding ring" when speaking with Mayor Isabelle <span class="citation" title="Session 33, 1:55:32">[S33]</span><br>
+            &bull; <strong>The Pale Covenant courier</strong> &mdash; had a written note referencing "the Circlet's return" when intercepted in Session 28 <span class="citation" title="Session 28, 0:47:19">[S28]</span>
+          </div>
+
+        </div>
+        <div class="inquiry-input-area">
+          <textarea class="inquiry-input" id="inquiry-input" placeholder="Ask your campaign anything..." rows="1"
+            onkeydown="handleInquiryKey(event)"></textarea>
+          <button class="inquiry-send" onclick="sendInquiry()">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map thumbnail -->
+    <div class="card fade-up delay-3" style="overflow:hidden;">
+      <div class="card-header">
+        <i class="fa-solid fa-map icon-gold"></i>
+        <span class="card-title">Faltrad Region</span>
+        <button class="btn btn-ghost" style="padding:3px 8px; font-size:11px; margin-left:auto;">Expand</button>
+      </div>
+      <div style="position:relative;">
+        <img src="file:///home/lstory/Desktop/Legends of the Forsaken Three Map.png"
+             alt="Legends of the Forsaken Three Map"
+             style="width:100%; display:block; object-fit:cover; max-height:200px; opacity:0.85;"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div style="display:none; height:120px; align-items:center; justify-content:center; flex-direction:column; gap:6px; color:var(--text-muted); font-size:12px; background:rgba(15,10,20,0.5);">
+          <i class="fa-solid fa-map fa-2x" style="opacity:0.3;"></i>
+          Map unavailable
+        </div>
+        <div style="position:absolute; bottom:8px; right:8px; background:rgba(15,10,20,0.85); border:1px solid var(--gold-faint); border-radius:4px; padding:4px 8px; font-size:11px; color:var(--text-muted);">
+          <i class="fa-solid fa-location-dot" style="color:var(--ember);"></i> Faltrad
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end sidebar -->
+
+</div><!-- end layout -->
+
+<!-- Provenance Popup -->
+<div class="provenance-popup" id="prov1">
+  <div style="font-size:11px; font-weight:600; color:var(--gold); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.06em;">
+    <i class="fa-solid fa-book"></i> &nbsp;Source: Session 33 Transcript
+  </div>
+  <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Timestamp: 01:14:22 &mdash; Apr 6, 2026</div>
+  <div class="provenance-source-text">
+    "...and then Malvictus just walks right up to the guard and <em>crack</em> — yeah, no, it was definitely Malvictus, I wrote that wrong in my notes, sorry..."
+  </div>
+  <div style="margin-top:10px; font-size:11px; color:var(--text-muted);">
+    Transcript auto-extracted &middot; Speaker: DM &middot; Confidence: 0.94
+  </div>
+</div>
+
+<div class="provenance-popup" id="prov2">
+  <div style="font-size:11px; font-weight:600; color:var(--gold); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.06em;">
+    <i class="fa-solid fa-user-shield"></i> &nbsp;DM-Authored Fact
+  </div>
+  <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">Injected: Apr 6, 2026 &mdash; 11:58 PM</div>
+  <div class="provenance-source-text">
+    No source text. This fact was manually injected by the DM as authoritative canon. It will override any AI inferences about the Red Circlet's location.
+  </div>
+</div>
+
+<script>
+  // ── Plot hook expand/collapse ─────────────────────
+  function toggleHook(row, hookId) {
+    const detail = document.getElementById(hookId);
+    const chevron = document.getElementById('chevron-' + hookId);
+    const isOpen = detail.classList.contains('open');
+    detail.classList.toggle('open', !isOpen);
+    chevron.classList.toggle('open', !isOpen);
+  }
+
+  // ── Status badge update ───────────────────────────
+  const badgeClasses = {
+    active:    ['badge-active',    '<span style="color:#f87171;">&#9679;</span> Active'],
+    secondary: ['badge-secondary', '<span style="color:#fbbf24;">&#9679;</span> Active'],
+    dormant:   ['badge-dormant',   '<span style="color:#9ca3af;">&#9679;</span> Dormant'],
+    resolved:  ['badge-resolved',  '<span style="color:#4ade80;">&#10003;</span> Resolved'],
+  };
+  function updateBadge(select, rowIndex) {
+    const val = select.value;
+    const allBadges = document.querySelectorAll('.plot-table .badge');
+    const badge = allBadges[rowIndex];
+    if (!badge) return;
+    badge.className = 'badge ' + badgeClasses[val][0];
+    badge.innerHTML = badgeClasses[val][1];
+  }
+
+  // ── Recap original toggle ─────────────────────────
+  function toggleOriginal() {
+    const cb = document.getElementById('show-original');
+    const orig = document.getElementById('recap-original');
+    orig.classList.toggle('open', cb.checked);
+  }
+
+  // ── Provenance popup ──────────────────────────────
+  let activePopup = null;
+  function showProvenance(event, popupId) {
+    event.stopPropagation();
+    if (activePopup) {
+      activePopup.classList.remove('open');
+      if (activePopup.id === popupId) { activePopup = null; return; }
+    }
+    const popup = document.getElementById(popupId);
+    popup.style.left = Math.min(event.clientX, window.innerWidth - 340) + 'px';
+    popup.style.top  = (event.clientY + 12) + 'px';
+    popup.classList.add('open');
+    activePopup = popup;
+  }
+  document.addEventListener('click', () => {
+    if (activePopup) { activePopup.classList.remove('open'); activePopup = null; }
+  });
+
+  // ── Citation hover tooltip ────────────────────────
+  document.querySelectorAll('.citation').forEach(el => {
+    el.setAttribute('title', el.getAttribute('title'));
+  });
+
+  // ── Inquiry chat ──────────────────────────────────
+  function handleInquiryKey(event) {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      sendInquiry();
+    }
+  }
+
+  function sendInquiry() {
+    const input = document.getElementById('inquiry-input');
+    const text = input.value.trim();
+    if (!text) return;
+    const msgs = document.getElementById('inquiry-msgs');
+
+    const userMsg = document.createElement('div');
+    userMsg.className = 'msg-user';
+    userMsg.textContent = text;
+    msgs.appendChild(userMsg);
+    input.value = '';
+
+    // Simulated response
+    setTimeout(() => {
+      const aiMsg = document.createElement('div');
+      aiMsg.className = 'msg-ai';
+      aiMsg.innerHTML = `
+        <div class="msg-ai-label">
+          <i class="fa-solid fa-wand-magic-sparkles icon-gold" style="font-size:10px;"></i>
+          Campaign AI &mdash; thinking...
+        </div>
+        <span style="color:var(--text-muted); font-style:italic;">Searching campaign history across 33 sessions...</span>
+      `;
+      msgs.appendChild(aiMsg);
+      msgs.scrollTop = msgs.scrollHeight;
+
+      setTimeout(() => {
+        aiMsg.innerHTML = `
+          <div class="msg-ai-label">
+            <i class="fa-solid fa-wand-magic-sparkles icon-gold" style="font-size:10px;"></i>
+            Campaign AI &mdash; Session 33 context
+          </div>
+          I found references to <strong style="color:var(--text-primary);">"${text.substring(0,40)}${text.length > 40 ? '...' : ''}"</strong> across the campaign history.
+          For a full detailed answer, this would pull from canonical facts, session transcripts, and DM notes.
+          <br><br>
+          <span style="color:var(--text-muted); font-size:11px;">
+            <i class="fa-solid fa-circle-info"></i>
+            &nbsp;This is a prototype — connect to the campaign API for live results.
+          </span>
+        `;
+        msgs.scrollTop = msgs.scrollHeight;
+      }, 1200);
+    }, 400);
+
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  // Auto-resize inquiry textarea
+  const inquiryInput = document.getElementById('inquiry-input');
+  inquiryInput.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+  });
+
+  // Open first plot hook by default to show the UX
+  setTimeout(() => toggleHook(null, 'hook4'), 300);
+</script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+# DndMaster Development Docker Compose
+#
+# Build context is the repo root (..) so Dockerfiles can access both
+# src_gw/ (C# projects) and neo4j-mcp/ (Python MCP server).
+#
+# Usage:
+#   docker compose up                          # API + infrastructure only
+#   docker compose --profile ingestion up      # + all 11 lens workers
+#   docker compose --profile inquiry up        # + inquiry worker
+#   docker compose --profile ingestion --profile inquiry up  # everything
+
+# LLM Provider: auto-detected from API keys when empty (OpenAI preferred, Claude fallback).
+# Override explicitly: LLM_PROVIDER=anthropic or LLM_PROVIDER=openai
+# If no API keys are set, a stub client is used (Development only — Production fails fast).
+
+x-common-env: &common-env
+  Neo4j__Uri: ${NEO4J_BOLT_URI:-bolt://neo4j:7687}
+  Neo4j__User: neo4j
+  Neo4j__Password: ${NEO4J_PASSWORD:-dndmaster}
+  RabbitMq__HostName: rabbitmq
+  RabbitMq__Port: "5672"
+  RabbitMq__UserName: ${RABBITMQ_USER:-guest}
+  RabbitMq__Password: ${RABBITMQ_PASSWORD:-guest}
+  Redis__ConnectionString: redis:6379
+  Mcp__BaseUrl: ${MCP_BASE_URL:-http://mcp-server:8080}
+  Anthropic__ApiKey: ${ANTHROPIC_API_KEY:-}
+  OpenAi__ApiKey: ${OPENAI_API_KEY:-}
+  OpenAi__CacheRetention: "1h"
+  LLM_PROVIDER: ${LLM_PROVIDER:-}
+  LLM_MODEL: ${LLM_MODEL:-}
+  LLM_EXTRACTION_MODEL: ${LLM_EXTRACTION_MODEL:-}
+  LLM_HEALTH_CHECK_MODEL: ${LLM_HEALTH_CHECK_MODEL:-}
+  # ASP.NET config section mappings (code reads Llm:Model, not flat LLM_MODEL)
+  Llm__Provider: ${LLM_PROVIDER:-}
+  Llm__Model: ${LLM_MODEL:-}
+  Llm__ExtractionModel: ${LLM_EXTRACTION_MODEL:-}
+  Llm__HealthCheckModel: ${LLM_HEALTH_CHECK_MODEL:-}
+  LOGGING__BasePath: /app/logs
+  LOGGING__Level: Information
+  FileStorage__RootPath: /tmp/dndmaster-files/shared
+  ApprovedModels__Models__0: claude-opus-4-6
+  ApprovedModels__Models__1: claude-haiku-4-5-20251001
+  ApprovedModels__Models__2: gpt-5.4
+  ApprovedModels__Models__3: gpt-5.4-nano
+
+x-ingestion-env: &ingestion-env
+  <<: *common-env
+  UseRealInfrastructure: "true"
+  Lens__LensDefinitionsPath: /app/lenses
+  Lens__RulesPath: /app/rules
+  INGESTION__UseBatchApi: "false"
+  INGESTION_LENS_CONCURRENCY: ${INGESTION_LENS_CONCURRENCY:-3}
+  DEFAULT_CAMPAIGN: ${CAMPAIGN_ID:-legends}
+  # LLM env vars inherited from x-common-env (Anthropic key, OpenAI key, LLM_PROVIDER, model overrides)
+
+x-ingestion-worker: &ingestion-worker
+  build:
+    context: ..
+    dockerfile: src_gw/docker/ingestion-worker.Dockerfile
+  environment:
+    <<: *ingestion-env
+  volumes:
+    - ../.claude/agents/lenses:/app/lenses:ro
+    - ../.claude/rules:/app/rules:ro
+    - /home/lstory/DndMaster/logs/ingestion:/app/logs
+    - /home/lstory/DndMaster/evidence:/tmp/dndmaster-files
+  depends_on:
+    rabbitmq:
+      condition: service_healthy
+    mcp-server:
+      condition: service_healthy
+  restart: unless-stopped
+
+services:
+  # ─── Infrastructure ────────────────────────────
+
+  neo4j:
+    image: neo4j:5-community
+    ports:
+      - "7480:7474"
+      - "7690:7687"
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-dndmaster}
+      NEO4J_ACCEPT_LICENSE_AGREEMENT: "yes"
+      NEO4J_server_memory_heap_initial__size: 512m
+      NEO4J_server_memory_heap_max__size: 1g
+      NEO4J_server_memory_pagecache_size: 512m
+    volumes:
+      - neo4j-data:/data
+    healthcheck:
+      test: ["CMD", "neo4j", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    # Resource limits:
+    #   cpus: "2.0"
+    #   memory: 2G
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    # Resource limits:
+    #   cpus: "0.5"
+    #   memory: 512M
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6380:6379"
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    # Resource limits:
+    #   cpus: "0.25"
+    #   memory: 256M
+
+  # ─── MCP Server (Python) ──────────────────────
+
+  mcp-server:
+    build:
+      context: ..
+      dockerfile: src_gw/docker/mcp-server.Dockerfile
+    ports:
+      - "8081:8080"
+    environment:
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8080"
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-dndmaster}
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    restart: unless-stopped
+    # Resource limits:
+    #   cpus: "0.5"
+    #   memory: 512M
+
+  # ─── GPT Test Infrastructure ───────────────────
+  # Separate Neo4j + MCP server for OpenAI/GPT ingestion comparison.
+  # Gated behind the "gpt-test" profile.
+  # Usage:
+  #   docker compose --profile gpt-test up -d neo4j-gpt mcp-server-gpt
+  #   Seed: NEO4J_URI=bolt://localhost:7691 uv run python -m dnd_mcp.seed --campaign legends --reset
+  #   Browse: http://localhost:7491
+
+  neo4j-gpt:
+    image: neo4j:5-community
+    profiles: ["gpt-test"]
+    ports:
+      - "7491:7474"
+      - "7691:7687"
+    environment:
+      NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-dndmaster}
+      NEO4J_ACCEPT_LICENSE_AGREEMENT: "yes"
+      NEO4J_server_memory_heap_initial__size: 256m
+      NEO4J_server_memory_heap_max__size: 256m
+      NEO4J_server_memory_pagecache_size: 256m
+    volumes:
+      - neo4j-gpt-data:/data
+    healthcheck:
+      test: ["CMD", "neo4j", "status"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  mcp-server-gpt:
+    build:
+      context: ..
+      dockerfile: src_gw/docker/mcp-server.Dockerfile
+    profiles: ["gpt-test"]
+    ports:
+      - "8082:8080"
+    environment:
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8080"
+      NEO4J_URI: bolt://neo4j-gpt:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-dndmaster}
+    depends_on:
+      neo4j-gpt:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ─── C# REST API ──────────────────────────────
+
+  api:
+    build:
+      context: ..
+      dockerfile: src_gw/docker/api.Dockerfile
+    ports:
+      - "5100:8080"
+    environment:
+      <<: *common-env
+      UseRealInfrastructure: "true"
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      JWT__Secret: ${JWT_SECRET:-dndmaster-dev-secret-key-minimum-32-chars!!}
+      JWT__Issuer: DndMaster
+      JWT__Audience: DndMaster.API
+      Lens__LensDefinitionsPath: /app/lenses
+      Lens__RulesPath: /app/rules
+    volumes:
+      - /home/lstory/DndMaster/logs/api:/app/logs
+      - /home/lstory/DndMaster/evidence:/tmp/dndmaster-files
+      - ../.claude/agents/lenses:/app/lenses:ro
+      - ../.claude/rules:/app/rules:ro
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mcp-server:
+        condition: service_healthy
+    restart: unless-stopped
+    # Resource limits:
+    #   cpus: "1.0"
+    #   memory: 1G
+
+  # ─── DndMaster MCP Server (Python) ─────────────
+  # Wraps the C# REST API as MCP tools for Claude Code.
+  # Gated behind the "mcp-client" profile — only needed when
+  # running Claude Code against the containerized stack.
+
+  dndmaster-mcp:
+    build:
+      context: ..
+      dockerfile: src_gw/docker/dndmaster-mcp.Dockerfile
+    profiles: ["mcp-client"]
+    environment:
+      DNDMASTER_API_URL: http://api:8080
+      DNDMASTER_API_KEY: ${DNDMASTER_API_KEY:-}
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+    # Resource limits:
+    #   cpus: "0.25"
+    #   memory: 256M
+
+  # ─── Ingestion Orchestrator ───────────────────
+  # Runs as LENS_NAME=orchestrator. Pops jobs from Redis queue,
+  # publishes to individual lens queues in batched order.
+  # Controls concurrency via INGESTION_LENS_CONCURRENCY (default: 3).
+
+  ingestion-orchestrator:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      LENS_NAME: orchestrator
+
+  # ─── Ingestion Workers (11 lenses) ────────────
+  # Each lens gets its own container, same image, different LENS_NAME.
+  # All gated behind the "ingestion" profile.
+
+  ingestion-worker-pc:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      LENS_NAME: pc
+
+  ingestion-worker-npc:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      LENS_NAME: npc
+
+  ingestion-worker-location:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      LENS_NAME: location
+
+  # Example: override a lens worker to use OpenAI instead of Anthropic.
+  # Uncomment the LLM_PROVIDER/LLM_MODEL lines to switch this lens to GPT:
+  ingestion-worker-lore:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      LENS_NAME: lore
+      # LLM_PROVIDER: openai
+      # LLM_MODEL: gpt-5.4
+
+  ingestion-worker-hook:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      LENS_NAME: hook
+
+  ingestion-worker-timeline:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      LENS_NAME: timeline
+
+  ingestion-worker-inventory:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      LENS_NAME: inventory
+
+  ingestion-worker-dm-secrets:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      LENS_NAME: dm-secrets
+
+  ingestion-worker-pc-moments:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      LENS_NAME: pc-moments
+
+  # ─── Phase 2 Workers (cross-cutting lenses) ───
+  # These consume from {campaign}.phase2 queue instead of the fanout exchange.
+  # Same Docker image as ingestion workers, different WORKER_TYPE.
+
+  phase2-worker-knowledge-boundary:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      WORKER_TYPE: phase2
+      LENS_NAME: knowledge-boundary
+      CAMPAIGN_ID: ${CAMPAIGN_ID:-legends}
+
+  phase2-worker-party-status:
+    <<: *ingestion-worker
+    profiles: ["ingestion"]
+    environment:
+      <<: *ingestion-env
+      WORKER_TYPE: phase2
+      LENS_NAME: party-status
+      CAMPAIGN_ID: ${CAMPAIGN_ID:-legends}
+
+  # ─── Inquiry Worker ───────────────────────────
+
+  inquiry-worker:
+    build:
+      context: ..
+      dockerfile: src_gw/docker/inquiry-worker.Dockerfile
+    profiles: ["inquiry"]
+    environment:
+      <<: *common-env
+      UseRealInfrastructure: "true"
+      INQUIRY_SIMPLE_MODEL: ${INQUIRY_SIMPLE_MODEL:-claude-opus-4-6}
+      INQUIRY_OPUS_MODEL: ${INQUIRY_OPUS_MODEL:-claude-opus-4-6}
+      INQUIRY_MAX_TOOL_CALLS: ${INQUIRY_MAX_TOOL_CALLS:-15}
+      CONVERSATION_TTL_MINUTES: ${CONVERSATION_TTL_MINUTES:-30}
+    volumes:
+      - /home/lstory/DndMaster/logs/inquiry:/app/logs
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mcp-server:
+        condition: service_healthy
+    restart: unless-stopped
+    # Resource limits:
+    #   cpus: "1.0"
+    #   memory: 1G
+
+volumes:
+  neo4j-data:
+  neo4j-gpt-data:
+  rabbitmq-data:
+  redis-data:
+
+networks:
+  default:
+    name: dndmaster
